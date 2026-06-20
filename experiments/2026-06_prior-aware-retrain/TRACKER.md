@@ -13,13 +13,16 @@ Status keys: `todo` · `blocked` · `in-progress` · `done`. Local issues are
 
 ---
 
-## S1 — Lab repo build-out · blocked on iws-6
-Pinned `Project.toml` + `Manifest.toml` (Julia 1.10.11, Lux 1.31.4, LuxCore 1.5.3,
-NNlib 0.9.34, JLD2 0.5.15, Images 0.26.2), the three verbatim source files, and a
-smoke test that loads a real checkpoint under 1.10.11 — closing the two
-inference-grade points (Images normalisation mechanism; JLD2 0.5-reads-0.6).
-Prerequisite for every run step. Authored via `_patch_NN.py` against the Mac clone,
-committed/pushed/pulled on the webtop. Owner step: iws-6.
+## S1 — Lab repo build-out · done
+Pinned `Project.toml` + `Manifest.toml` resolved under Julia 1.10.11 to the deployed
+platform versions (Lux 1.31.4, LuxCore 1.5.3, NNlib 0.9.34, JLD2 0.5.15, Images
+0.26.2), the three verbatim contract sources (`src/model.jl`, `src/preprocess.jl`,
+`src/serialize.jl`), and `scripts/smoke_contract.jl`. The smoke test passes against
+real artefacts from the `iws` bucket: the June checkpoint reconstructs as
+`Main.SAR_CNN`, a real WV vignette runs the verbatim N0f8→[0,1] preprocess + forward,
+and `serialize_model` round-trips identically. The two inference-grade points are
+closed; JLD2 here is 0.5.15-reads-0.5.15, the deployed 0.5→0.6 pairing stays
+prod-proven. Manifest committed after un-ignoring it (D11). Unblocks S2 onward.
 
 ## S2 — Pinned data manifest · todo · depends S1
 Scripted manifest of the validated pool at a fixed timestamp (`serial_id` / `esa_id`
