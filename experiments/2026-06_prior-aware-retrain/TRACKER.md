@@ -1,0 +1,77 @@
+# Tracker — prior-aware retrain (iws-1)
+
+Ordered implementation steps for the iteration-1 design in `PLAN.md`, sequenced by
+execution order, not category. This file is the forward-looking status thread: it
+says what is next and where each step stands, and it updates as results arrive.
+Backward-looking conclusions live in `FINDINGS.md`. Numbers live in the `results/`
+artefacts and nowhere else — a step that feeds a value into the next one references
+the artefact (e.g. "set the swept ratio from `results/<artefact>.json`"), it does
+not transcribe the number here.
+
+Status keys: `todo` · `blocked` · `in-progress` · `done`. Local issues are
+`iws-N` (project `issues.yaml`); GitHub `#N` are lab-repo model-code issues.
+
+---
+
+## S1 — Lab repo build-out · blocked on iws-6
+Pinned `Project.toml` + `Manifest.toml` (Julia 1.10.11, Lux 1.31.4, LuxCore 1.5.3,
+NNlib 0.9.34, JLD2 0.5.15, Images 0.26.2), the three verbatim source files, and a
+smoke test that loads a real checkpoint under 1.10.11 — closing the two
+inference-grade points (Images normalisation mechanism; JLD2 0.5-reads-0.6).
+Prerequisite for every run step. Authored via `_patch_NN.py` against the Mac clone,
+committed/pushed/pulled on the webtop. Owner step: iws-6.
+
+## S2 — Pinned data manifest · todo · depends S1
+Scripted manifest of the validated pool at a fixed timestamp (`serial_id` / `esa_id`
++ verdict-derived label), archived as the run's data pin (D09). Replaces the
+unrecoverable platform training snapshot. Artefact → `manifest/`.
+
+## S3 — Spatial structure of positives · todo · opens iws-3
+Query `metadata` lat/lon for the verified positives; characterise the hotspot
+distribution (recurrence, dominance, isolated detections). This is the empirical
+input that fixes the near-twin cluster definition — it is *not* assumed in `PLAN.md`.
+Artefact → `results/`; read into the split design.
+
+## S4 — Leakage-safe split · todo · depends S3 · iws-3
+Build train / dev / lockbox on the near-twin cluster unit (hotspot × short time
+window). Interpolation default; optional held-out-region extrapolation partition.
+Size the positive partition by the CI needed on precision/recall (from S3's counts).
+Dedup any future augmentation against the split. Freeze the lockbox to S3 storage
+(`wws-jpinelo`) as a durable per-artefact put. Build the split so both evaluation
+weightings (operationally-weighted; macro across hotspots) are computable.
+Artefacts → `manifest/` (split assignment) + `results/` (CI sizing basis).
+
+## S5 — Arm config + shared controls · todo · depends S2,S4
+`config/`: Arm A (1:1, narrow) and Arm C (swept toward ~1:19, wide) definitions plus
+the shared controls (z-score μ=0.380/σ=0.156, AdamW one-cycle recipe, augmentation
+off). One config object per arm; the controls block is shared, not copied, to keep a
+single source of truth.
+
+## S6 — Training + evaluation harness · todo · depends S1,S5 · shared src/
+Shared harness in the lab repo `src/`: data loading reproducing the Images N0f8 →
+[0,1] → z-score chain; training loop on the pinned controls; evaluation at the
+operational prior; ROC-AUC; precision@recall-0.80; post-hoc prior calibration for
+Arm B. Measurement built in (timing, row counts, throughput, energy). Tests for the
+preprocessing chain, the prior-scoring, and the calibration before any run is
+trusted (technical rule 8).
+
+## S7 — Run Arm A (baseline) · todo · depends S6
+Same-snapshot 1:1 retrain on the L4. Scores + metrics → `results/` artefact.
+
+## S8 — Run Arm C (treatment) · todo · depends S6
+Full-variety, operational-ratio retrain on the pinned snapshot. Scores + metrics →
+`results/` artefact.
+
+## S9 — Arm B (calibrated baseline) · todo · depends S7
+Post-hoc prior correction over Arm A's scores; no retrain. Metrics → `results/`
+artefact.
+
+## S10 — Attribution + decision rule · todo · depends S7,S8,S9
+On the dev set: AUC delta (H2), Arm B − Arm A (H1), Arm C − Arm B (H2 at the
+operating point). Resolve the decision rule to one of its three branches. Write the
+reasoning to `FINDINGS.md`, pointing at the S7–S9 artefacts.
+
+## S11 — Headline read or factorial · todo · depends S10
+Branch 1 → single lockbox read (the one touch) → artefact + the new model's
+three-number row. Branch 2 → record the calibration-only finding; no retrain
+promotion. Branch 3 → open the reserved 2×2 factorial as its own design step.
