@@ -1,0 +1,14 @@
+{
+  "artefact": "human-validated dataset manifest (iws-3 / S2)",
+  "as_of_utc": "2026-06-21T12:05:57+00",
+  "stamp": "20260621T120557Z",
+  "membership_rule": "unanimous committed human verdict per image; cross-class disagreement, any inconclusive/invalid touch, and abstention-only images excluded (D10)",
+  "n_total": 133610,
+  "n_positive": 6868,
+  "n_negative": 126742,
+  "sha256": "8895bcd318c050eaf50d700d9ab33951f50fe109000d6b864aacb88fb866d829",
+  "s3_uri": "s3ac/wws-jpinelo/iws-classifier/experiments/2026-06_prior-aware-retrain/manifest/dataset_manifest_20260621T120557Z.csv",
+  "generator": "experiments/2026-06_prior-aware-retrain/scripts/build_dataset_manifest.sh",
+  "columns": ["serial_id","esa_id","label","n_experts","start_time_utc","orbit","centre_lon","centre_lat","lon_bbox_wrap"],
+  "notes": "label 1 = IW positive, 0 = negative; centre_lon antimeridian-corrected; ground truth from verifications, model-agnostic"
+}
