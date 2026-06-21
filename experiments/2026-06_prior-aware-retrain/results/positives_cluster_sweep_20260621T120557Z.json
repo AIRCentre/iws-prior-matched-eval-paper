@@ -1,0 +1,85 @@
+{
+    "earth_radius_km": 6371,
+    "radii_km": [
+        2,
+        5,
+        10,
+        15
+    ],
+    "as_of": "20260621T120557Z",
+    "by_radius": [
+        {
+            "size_max": 47,
+            "size_p50": 1,
+            "radius_km": 2,
+            "n_clusters": 2459,
+            "largest_cluster_n": 47,
+            "largest_cluster_diameter_km": 0.3140784465224687,
+            "n_singletons": 1320,
+            "size_p90": 6,
+            "top5_sizes": [
+                47,
+                34,
+                34,
+                34,
+                34
+            ],
+            "size_p99": 20.420000000000073
+        },
+        {
+            "size_max": 47,
+            "size_p50": 1,
+            "radius_km": 5,
+            "n_clusters": 2426,
+            "largest_cluster_n": 47,
+            "largest_cluster_diameter_km": 0.3140784465224687,
+            "n_singletons": 1288,
+            "size_p90": 6,
+            "top5_sizes": [
+                47,
+                34,
+                34,
+                34,
+                34
+            ],
+            "size_p99": 20.75
+        },
+        {
+            "size_max": 47,
+            "size_p50": 1,
+            "radius_km": 10,
+            "n_clusters": 2400,
+            "largest_cluster_n": 47,
+            "largest_cluster_diameter_km": 0.3140784465224687,
+            "n_singletons": 1250,
+            "size_p90": 6,
+            "top5_sizes": [
+                47,
+                34,
+                34,
+                34,
+                34
+            ],
+            "size_p99": 21
+        },
+        {
+            "size_max": 47,
+            "size_p50": 1,
+            "radius_km": 15,
+            "n_clusters": 2343,
+            "largest_cluster_n": 47,
+            "largest_cluster_diameter_km": 0.3140784465224687,
+            "n_singletons": 1206,
+            "size_p90": 6,
+            "top5_sizes": [
+                47,
+                34,
+                34,
+                34,
+                34
+            ],
+            "size_p99": 21
+        }
+    ],
+    "n_positives": 6868
+}
