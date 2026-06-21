@@ -24,12 +24,22 @@ and `serialize_model` round-trips identically. The two inference-grade points ar
 closed; JLD2 here is 0.5.15-reads-0.5.15, the deployed 0.5→0.6 pairing stays
 prod-proven. Manifest committed after un-ignoring it (D11). Unblocks S2 onward.
 
-## S2 — Pinned data manifest · todo · depends S1
+## S2 — Pinned data manifest · done · depends S1
+Done 2026-06-21. Validated-pool manifest pinned at 2026-06-21T12:05:57Z (6,868
+positives / 126,742 negatives), membership rule D17, generator
+`scripts/build_dataset_manifest.sh` (lab 28acb1e), CSV archived to `s3ac` (D09).
+Original task below.
 Scripted manifest of the validated pool at a fixed timestamp (`serial_id` / `esa_id`
 + verdict-derived label), archived as the run's data pin (D09). Replaces the
 unrecoverable platform training snapshot. Artefact → `manifest/`.
 
-## S3 — Spatial structure of positives · todo · opens iws-3
+## S3 — Spatial structure of positives · in-progress · opens iws-3
+Stage 2a done 2026-06-21: positive spatial structure (k-NN distance diagnostic) and
+a connected-components hotspot sweep; hotspot grouping radius fixed at 5 km (D19),
+scripts + artefacts at lab 7a1ea82. The 1-NN distribution is sharply bimodal and the
+cluster structure is invariant across 2–15 km. Stage 2b next: the within-hotspot
+temporal window that cuts each hotspot into near-twin clusters, which needs a
+per-positive hotspot_id emitted alongside start_time_utc. Original task below.
 Query `metadata` lat/lon for the verified positives; characterise the hotspot
 distribution (recurrence, dominance, isolated detections). This is the empirical
 input that fixes the near-twin cluster definition — it is *not* assumed in `PLAN.md`.
