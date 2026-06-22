@@ -1,0 +1,181 @@
+{
+    "as_of": "20260621T120557Z",
+    "n_singletons": 1087,
+    "n_hotspots": 2195,
+    "n_positives": 6868,
+    "singleton_fraction": 0.49521640091116176,
+    "within_hotspot_nn_gap_days": {
+        "quantiles": [
+            0.4284375,
+            1.476636574074074,
+            5.998287037037037,
+            12.0,
+            17.999305555555555,
+            60.00001157407407,
+            347.9998726851852,
+            563.9999652777777,
+            977.9991458333334,
+            1133.9991898148148
+        ],
+        "under_1h": 0,
+        "quantile_probs": [
+            0,
+            0.01,
+            0.05,
+            0.25,
+            0.5,
+            0.75,
+            0.9,
+            0.95,
+            0.99,
+            1
+        ],
+        "mean": 101.84282674085607,
+        "n": 5781
+    },
+    "window_sweep": [
+        {
+            "window": "1h",
+            "largest_size": 1,
+            "n_clusters": 6868,
+            "window_days": 0.041666666666666664,
+            "largest_span_days": 0,
+            "n_singletons": 6868
+        },
+        {
+            "window": "3h",
+            "largest_size": 1,
+            "n_clusters": 6868,
+            "window_days": 0.125,
+            "largest_span_days": 0,
+            "n_singletons": 6868
+        },
+        {
+            "window": "6h",
+            "largest_size": 1,
+            "n_clusters": 6868,
+            "window_days": 0.25,
+            "largest_span_days": 0,
+            "n_singletons": 6868
+        },
+        {
+            "window": "12h",
+            "largest_size": 2,
+            "n_clusters": 6863,
+            "window_days": 0.5,
+            "largest_span_days": 0.4306828703703704,
+            "n_singletons": 6858
+        },
+        {
+            "window": "1d",
+            "largest_size": 2,
+            "n_clusters": 6848,
+            "window_days": 1,
+            "largest_span_days": 0.515462962962963,
+            "n_singletons": 6828
+        },
+        {
+            "window": "2d",
+            "largest_size": 2,
+            "n_clusters": 6793,
+            "window_days": 2,
+            "largest_span_days": 0.515462962962963,
+            "n_singletons": 6718
+        },
+        {
+            "window": "3d",
+            "largest_size": 2,
+            "n_clusters": 6786,
+            "window_days": 3,
+            "largest_span_days": 2.4732754629629627,
+            "n_singletons": 6704
+        },
+        {
+            "window": "6d",
+            "largest_size": 8,
+            "n_clusters": 6598,
+            "window_days": 6,
+            "largest_span_days": 25.47546296296296,
+            "n_singletons": 6348
+        },
+        {
+            "window": "12d",
+            "largest_size": 12,
+            "n_clusters": 5411,
+            "window_days": 12,
+            "largest_span_days": 73.47795138888888,
+            "n_singletons": 4439
+        },
+        {
+            "window": "24d",
+            "largest_size": 23,
+            "n_clusters": 4620,
+            "window_days": 24,
+            "largest_span_days": 157.47796296296298,
+            "n_singletons": 3414
+        },
+        {
+            "window": "60d",
+            "largest_size": 23,
+            "n_clusters": 3879,
+            "window_days": 60,
+            "largest_span_days": 157.47796296296298,
+            "n_singletons": 2544
+        },
+        {
+            "window": "180d",
+            "largest_size": 41,
+            "n_clusters": 3563,
+            "window_days": 180,
+            "largest_span_days": 480.0000694444444,
+            "n_singletons": 2156
+        },
+        {
+            "window": "365d",
+            "largest_size": 64,
+            "n_clusters": 2631,
+            "window_days": 365,
+            "largest_span_days": 1186.5218865740742,
+            "n_singletons": 1556
+        }
+    ],
+    "leakage_unit": "true footprint interior overlap (D20)",
+    "top_n_share": {
+        "top20_share": 0.09071054164239953,
+        "top10_share": 0.054164239953407106,
+        "top50_share": 0.1766161910308678
+    },
+    "hotspot_size": {
+        "max": 64,
+        "p50": 2,
+        "p90": 7,
+        "p99": 22
+    },
+    "within_hotspot_span_days": {
+        "quantiles": [
+            0.4284375,
+            5.999435069444445,
+            12.0,
+            239.99997974537035,
+            602.9995428240741,
+            977.9991493055556,
+            1103.9998611111112,
+            1163.999837962963,
+            1190.4385559027778,
+            1211.9998263888888
+        ],
+        "quantile_probs": [
+            0,
+            0.01,
+            0.05,
+            0.25,
+            0.5,
+            0.75,
+            0.9,
+            0.95,
+            0.99,
+            1
+        ],
+        "n": 1108
+    }
+}
