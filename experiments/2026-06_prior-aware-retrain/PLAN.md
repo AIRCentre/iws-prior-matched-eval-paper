@@ -7,7 +7,7 @@ artefacts in `results/` and are interpreted in `FINDINGS.md` (which points at th
 artefacts and holds no numbers of its own).
 
 Canonical for goals/status is the project's `GOALS.md` and `issues.yaml`; durable
-rationale is in `decisions.md` (D01–D14). This doc states the design at the
+rationale is in `decisions.md` (D01–D22). This doc states the design at the
 big-picture level and names what it deliberately defers to iws-3 (the test-set
 construction). It does not invent values that the data has not yet answered.
 
@@ -122,10 +122,11 @@ moves. The values are SAR_CNN v2's real recipe, confirmed against the GMD draft
 
 ## Leakage-safe split
 
-All splits are drawn from the **validated pool**: 6,735 unanimous positives (7
-disputed, negligible) and ~125,580 verified negatives. Inconclusive and invalid
-verdicts belong to neither class and are excluded (D10). The unvalidated archive has
-no ground truth and is out of scope as labelled data.
+All splits are drawn from the **locked dataset** (D17): 6,868 positives and 126,742
+negatives, admitted only on a unanimous committed human verdict — any
+`inconclusive`/`invalid` touch or cross-class disagreement disqualifies, and ML never
+bears on membership. Pinned at `2026-06-21T12:05:57Z`. The unvalidated archive has no
+ground truth and is out of scope as labelled data.
 
 Three-way split: **train / dev / lockbox**. Dev is evaluated against as often as
 iteration needs; the lockbox is sealed and touched exactly once, for the headline
@@ -137,41 +138,57 @@ Two leakage vectors are controlled, both present in the published methodology we
 deepen beneath (the GMD draft's test partition includes rotated copies and uses a
 stratified, class-balanced split with no spatial or temporal grouping):
 
-- **Rotation leakage.** A scene's rotated copies must never straddle the split.
-  Moot in iteration 1 (augmentation is off) but stated so it binds whenever
-  augmentation returns.
-- **Spatial/temporal near-duplication.** ISW recur at fixed bathymetric hotspots, so
-  scenes from one hotspot are visual near-twins in the pixels — same wavelength,
-  curvature, crest count, background backscatter — regardless of the model never
-  seeing coordinates. The coordinate is a *split-time key* drawn from `metadata`,
-  used to detect likely near-twins, not a model input.
+- **Rotation leakage.** A scene's rotated copies must never straddle the split. Moot
+  in iteration 1 (augmentation is off) but stated so it binds whenever augmentation
+  returns.
+- **Spatial near-duplication.** ISW recur at fixed bathymetric hotspots, and scenes
+  whose Sentinel-1 WV footprints overlap share most of their pixels. The spatial
+  leakage unit is therefore the **footprint-overlap hotspot** — a connected component
+  of true footprint interior overlap on the stored `metadata` polygons (PostGIS
+  `ST_Intersects AND NOT ST_Touches`), 2,195 of them over the positives (D20). The
+  footprint is a *split-time key* from `metadata` used to group likely near-duplicates,
+  never a model input. This supersedes the earlier centroid-radius grouping (D19),
+  which split scenes that share most of their pixels.
 
-The holdout unit is therefore neither the scene (leaks) nor the whole hotspot
-(measures extrapolation, see below) but the **near-twin cluster**: a hotspot within
-a short time window — same pass / same day — across which the wave field and sea
-state persist and the scenes are genuine near-duplicates. Whole clusters are held
-out together. A prolific hotspot throws off many temporally separated clusters over
-months, so it can legitimately appear in train *and* in dev/lockbox via different,
-non-near-twin clusters. Isolated detections are clusters of size one, assigned
-wholesale by the same rule.
+The holdout unit is **not** the whole hotspot (that measures extrapolation, below) and
+**not** a within-hotspot temporal sub-cluster. The within-hotspot nearest-in-time
+structure proved to be an orbit-repeat ladder, not duplication: a footprint re-imaged a
+day or more later is a different sea state — an independent observation, with no
+physical channel from the earlier pass to the later one — and genuine pixel
+near-duplicates are confined to a sub-day, few-dozen-scene population (D21). There is
+thus no clean temporal window to cut on, and the near-twin-cluster unit of the original
+design is dissolved.
 
-**Interpolation is the default operational read.** Every hotspot is represented in
-training (via its own clusters); evaluation clusters are known hotspots at new
-acquisitions — which is the operational task, since the live system mostly re-sees
-known hotspots at new times. An **extrapolation read** — some hotspots or a basin
-held out of training entirely — is an optional, separately reported number that
-serves as an early warning for performance as the stream pushes into never-trained
-regions (the spatial counterpart to temporal archive drift).
+**Interpolation is the default operational read.** A multi-acquisition hotspot
+contributes acquisitions to *both* train and test — which is exactly the operational
+task, since the live system mostly re-sees known hotspots at new times. The only
+leakage glue is that sub-day (≲ 1 day) footprint-overlapping pairs, the genuine pixel
+near-duplicates, are kept wholly on one side of the split; everything coarser is
+independent recurrence and may straddle. Negatives follow D22: co-located negatives
+(footprint overlaps a positive hotspot) are unconstrained in this read, off-hotspot
+negatives are an unattached pool allocated to hit the operational prior, and the same
+sub-day glue applies. The within-hotspot recurrence structure — the orbit-repeat
+ladder, the seasonal mode — is handed to site-productivity weighting, not used as a
+partition instrument (D21).
 
-Deferred to iws-3 (construction, not principle): the concrete time-window
-definition, the region/cell scheme, the dev/lockbox sizing (size the positive
-partition by the confidence interval needed on precision and recall, not a gut
-number — positives are the binding constraint at 6,735), and the evaluation
-weighting. On weighting there is a real choice the split must be built to support
-both ways: an operationally-weighted aggregate (prolific hotspots dominate — the
-true validator burden) and a per-region or macro view (even-handed across hotspots —
-the weak-spot detector). Report both. The construction belongs to iws-3; the
-discipline is fixed here.
+An **extrapolation read** — whole footprint-overlap hotspots, or region cells, held out
+of training entirely, with their co-located negatives travelling with them — is an
+optional, separately reported number that serves as an early warning for performance as
+the stream pushes into never-trained regions (the spatial counterpart to temporal
+archive drift). Its region unit is an explicit cell scheme, not a link radius (D20, D22).
+
+Settled in iws-3 since this design was first drafted: the spatial unit (footprint
+overlap, D20), the no-temporal-sub-cut acquisition split with sub-day glue (D21),
+negative attachment (D22), and the dev/lockbox sizing — the positive partitions are
+sized by the confidence-interval half-width required on recall at the 0.80 operating
+point (the binding metric, since precision's interval is carried by the abundant
+negatives at the fixed prior), giving a lockbox of 1,537 positives and a dev of 865,
+with singletons admitted to test and tagged so the interpolation number is reportable
+with and without them, drawn under a fixed recorded seed. Still open: the concrete
+equal-area cell scheme for the extrapolation region key. On evaluation weighting there
+remains a real choice the split is built to support both ways — an operationally-
+weighted aggregate (prolific hotspots dominate, the true validator burden) and a
+per-hotspot macro view (even-handed, the weak-spot detector). Report both.
 
 ## Instrumentation and attribution
 
@@ -295,7 +312,7 @@ What a hostile GMD reviewer attacks, and the design's answer:
 8. **"Many dev looks, one lockbox — multiple testing."** The decision rule is
    pre-registered, the lockbox is touched once, and the margin-beyond-CI clause
    blocks reading noise.
-9. **"Label noise."** Positives are 6,735 unanimous of 6,742 (7 disputed); ground
+9. **"Label noise."** Positives are 6,868 admitted on the unanimous committed human verdict (abstentions and cross-class conflicts excluded, D17); ground
    truth comes from `verifications`, model-agnostic, so the `classifications`
    multi-model surfacing bug does not touch labels.
 10. **"The no-preferred-orientation assumption."** Inherited from the GMD draft and
