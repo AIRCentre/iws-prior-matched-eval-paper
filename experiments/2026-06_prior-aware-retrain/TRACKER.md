@@ -34,12 +34,18 @@ Scripted manifest of the validated pool at a fixed timestamp (`serial_id` / `esa
 unrecoverable platform training snapshot. Artefact → `manifest/`.
 
 ## S3 — Spatial structure of positives · in-progress · opens iws-3
-Stage 2a done 2026-06-21: positive spatial structure (k-NN distance diagnostic) and
-a connected-components hotspot sweep; hotspot grouping radius fixed at 5 km (D19),
-scripts + artefacts at lab 7a1ea82. The 1-NN distribution is sharply bimodal and the
-cluster structure is invariant across 2–15 km. Stage 2b next: the within-hotspot
-temporal window that cuts each hotspot into near-twin clusters, which needs a
-per-positive hotspot_id emitted alongside start_time_utc. Original task below.
+Stage 2a done 2026-06-21, then reopened and redone: the centroid-radius grouping
+(D19) was superseded by **true-footprint-overlap** (D20). The WV footprint proved far
+larger than the link radius — so scenes sharing most of their pixels were split into
+different hotspots — and the components sweep, extended past footprint scale, showed
+no scale-invariant grouping (scale-continuous structure), so one radius cannot serve
+both the leakage and the region unit. The spatial leakage unit is now connected
+components of true footprint interior overlap (PostGIS), emitted as a per-positive
+`hotspot_id` table carrying `start_time_utc` (`results/positives_hotspot_id_*`, with
+summary and maps); the region/extrapolation unit is explicitly cell-based, not a
+radius (D20), and is built in S4. Stage 2b next: the within-hotspot temporal window
+cutting each hotspot into near-twin clusters, read off the gap distribution in that
+table. Original task below.
 Query `metadata` lat/lon for the verified positives; characterise the hotspot
 distribution (recurrence, dominance, isolated detections). This is the empirical
 input that fixes the near-twin cluster definition — it is *not* assumed in `PLAN.md`.

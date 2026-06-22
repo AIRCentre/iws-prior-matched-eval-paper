@@ -1,0 +1,207 @@
+{
+    "footprint_side_km": 20,
+    "radii_km": [
+        5,
+        10,
+        20,
+        30,
+        50,
+        75,
+        100,
+        150,
+        200,
+        300,
+        500
+    ],
+    "as_of": "20260621T120557Z",
+    "by_radius": [
+        {
+            "top5_sizes": [
+                47,
+                34,
+                34,
+                34,
+                34
+            ],
+            "size_max": 47,
+            "size_p50": 1,
+            "largest_cluster_diameter_km": 0.3140784465224687,
+            "n_singletons": 1288,
+            "n_nonsingleton": 1138,
+            "size_p90": 6,
+            "size_p99": 20.75,
+            "n_components": 2426
+        },
+        {
+            "top5_sizes": [
+                47,
+                34,
+                34,
+                34,
+                34
+            ],
+            "size_max": 47,
+            "size_p50": 1,
+            "largest_cluster_diameter_km": 0.3140784465224687,
+            "n_singletons": 1250,
+            "n_nonsingleton": 1150,
+            "size_p90": 6,
+            "size_p99": 21,
+            "n_components": 2400
+        },
+        {
+            "top5_sizes": [
+                64,
+                47,
+                38,
+                34,
+                34
+            ],
+            "size_max": 64,
+            "size_p50": 1,
+            "largest_cluster_diameter_km": 18.480666076346445,
+            "n_singletons": 1161,
+            "n_nonsingleton": 1116,
+            "size_p90": 7,
+            "size_p99": 22,
+            "n_components": 2277
+        },
+        {
+            "top5_sizes": [
+                64,
+                50,
+                47,
+                38,
+                34
+            ],
+            "size_max": 64,
+            "size_p50": 2,
+            "largest_cluster_diameter_km": 18.480666076346445,
+            "n_singletons": 1053,
+            "n_nonsingleton": 1100,
+            "size_p90": 7,
+            "size_p99": 24,
+            "n_components": 2153
+        },
+        {
+            "top5_sizes": [
+                104,
+                91,
+                74,
+                64,
+                62
+            ],
+            "size_max": 104,
+            "size_p50": 2,
+            "largest_cluster_diameter_km": 118.02512175963706,
+            "n_singletons": 789,
+            "n_nonsingleton": 920,
+            "size_p90": 9,
+            "size_p99": 34,
+            "n_components": 1709
+        },
+        {
+            "top5_sizes": [
+                160,
+                151,
+                147,
+                114,
+                107
+            ],
+            "size_max": 160,
+            "size_p50": 2,
+            "largest_cluster_diameter_km": 606.9912924171289,
+            "n_singletons": 572,
+            "n_nonsingleton": 680,
+            "size_p90": 13,
+            "size_p99": 57.41000000000008,
+            "n_components": 1252
+        },
+        {
+            "top5_sizes": [
+                1174,
+                749,
+                492,
+                182,
+                120
+            ],
+            "size_max": 1174,
+            "size_p50": 2,
+            "largest_cluster_diameter_km": 1886.8833213275605,
+            "n_singletons": 415,
+            "n_nonsingleton": 473,
+            "size_p90": 12,
+            "size_p99": 53.389999999999986,
+            "n_components": 888
+        },
+        {
+            "top5_sizes": [
+                2117,
+                1047,
+                999,
+                658,
+                208
+            ],
+            "size_max": 2117,
+            "size_p50": 1,
+            "largest_cluster_diameter_km": 2938.673442486922,
+            "n_singletons": 274,
+            "n_nonsingleton": 204,
+            "size_p90": 7.300000000000011,
+            "size_p99": 188.74999999999903,
+            "n_components": 478
+        },
+        {
+            "top5_sizes": [
+                2153,
+                1445,
+                1038,
+                943,
+                286
+            ],
+            "size_max": 2153,
+            "size_p50": 1,
+            "largest_cluster_diameter_km": 3042.2378621640682,
+            "n_singletons": 187,
+            "n_nonsingleton": 106,
+            "size_p90": 6,
+            "size_p99": 950.5999999999984,
+            "n_components": 293
+        },
+        {
+            "top5_sizes": [
+                3170,
+                1801,
+                1191,
+                178,
+                173
+            ],
+            "size_max": 3170,
+            "size_p50": 1,
+            "largest_cluster_diameter_km": 7551.818099580543,
+            "n_singletons": 71,
+            "n_nonsingleton": 52,
+            "size_p90": 7,
+            "size_p99": 1666.8000000000006,
+            "n_components": 123
+        },
+        {
+            "top5_sizes": [
+                3194,
+                1813,
+                1198,
+                199,
+                176
+            ],
+            "size_max": 3194,
+            "size_p50": 1,
+            "largest_cluster_diameter_km": 7811.607503759007,
+            "n_singletons": 34,
+            "n_nonsingleton": 28,
+            "size_p90": 36.90000000000006,
+            "size_p99": 2351.590000000001,
+            "n_components": 62
+        }
+    ],
+    "n_positives": 6868
+}

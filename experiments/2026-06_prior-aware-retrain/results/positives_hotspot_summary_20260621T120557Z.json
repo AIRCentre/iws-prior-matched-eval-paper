@@ -1,0 +1,14 @@
+{
+    "positives_differ_true_vs_proxy": 375,
+    "size_p50": 2,
+    "as_of": "20260621T120557Z",
+    "n_singletons": 1087,
+    "size_p99": 22,
+    "n_components": 2195,
+    "n_positives": 6868,
+    "size_max": 64,
+    "n_edges": 28053,
+    "size_p90": 7,
+    "leakage_unit": "true footprint interior overlap (ST_Intersects AND NOT ST_Touches), D20",
+    "proxy_square_n_components": 2262
+}
