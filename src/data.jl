@@ -95,3 +95,146 @@ function resolve_pools(rows::Vector{ManifestRow}, arm::NamedTuple, seed::Integer
     end
     return (positives = train_pos, negatives = negatives)
 end
+
+# === piece 2: tile store + balanced sampler ===
+#
+# The materialise-once tile store and the fixed-1:1 sampler the runs read from. Pixels are
+# fetched and preprocessed once into a flat Float32 mmap (build_tilestore.jl); here we open
+# it, map serial_id -> slice, and serve class-balanced batches off the per-cell pools
+# resolved in piece 1. The store is keyed by serial_id via a sidecar, never by slice
+# position, so a re-ordered build cannot silently mis-map — the failure mode that would
+# corrupt every run.
+#
+# Nothing here references Tile/stack_tiles/INPUT_SIZE at parse time, so data.jl still loads
+# on its own (piece 1's test includes only this file); preprocess.jl is needed only when a
+# pixel actually moves, i.e. when gather_batch/next_batch! are called.
+
+using Mmap
+
+const TILE_DIM = 256                       # the store is (TILE_DIM, TILE_DIM, N); matches INPUT_SIZE
+
+struct TileStore
+    blob::Array{Float32,3}                 # mmap, (TILE_DIM, TILE_DIM, N); slice k is tile k
+    serials::Vector{Int}                   # serial_id of slice k, in store order
+    index::Dict{Int,Int}                   # serial_id -> slice
+end
+
+# Open a built store from its directory: the blob plus the serials sidecar. N comes from the
+# sidecar and the blob is mmapped to match; a size mismatch is a corrupt or half-built store
+# and must not open (a short blob would read garbage past its end).
+function open_tilestore(dir::AbstractString)
+    blob_path = joinpath(dir, "tiles.f32")
+    ser_path  = joinpath(dir, "tiles.serials.txt")
+    isfile(blob_path) || error("tile store blob missing: $blob_path")
+    isfile(ser_path)  || error("tile store serials sidecar missing: $ser_path")
+
+    serials = parse.(Int, readlines(ser_path))
+    n = length(serials)
+    allunique(serials) || error("tile store serials are not unique")
+
+    expected = TILE_DIM * TILE_DIM * n * sizeof(Float32)
+    fsz = filesize(blob_path)
+    fsz == expected ||
+        error("tile store blob is $fsz bytes, expected $expected for N=$n — corrupt or half-built")
+
+    blob = open(blob_path, "r") do io
+        Mmap.mmap(io, Array{Float32,3}, (TILE_DIM, TILE_DIM, n))
+    end
+    index = Dict{Int,Int}(s => k for (k, s) in enumerate(serials))
+    return TileStore(blob, serials, index)
+end
+
+# The store must hold exactly the manifest's scenes — same set, no more, no fewer. Checked
+# against the loaded manifest before any run trusts the store (rule 8).
+function assert_store(store::TileStore, rows::Vector{ManifestRow})
+    want = Set(r.serial_id for r in rows)
+    have = Set(store.serials)
+    have == want ||
+        error("tile store scene set != manifest: " *
+              "$(length(setdiff(want, have))) missing, $(length(setdiff(have, want))) extra")
+    return true
+end
+
+# One tile as a fresh 256x256 Float32 matrix — a copy off the mmap, so the Vector{Tile}
+# contract that stack_tiles wants holds and a caller cannot mutate the backing store.
+function tile(store::TileStore, serial_id::Integer)::Matrix{Float32}
+    k = get(store.index, serial_id, 0)
+    k == 0 && error("serial_id $serial_id is not in the tile store")
+    return store.blob[:, :, k]
+end
+
+# Pack the tiles for a batch of serial_ids into the (W, H, 1, N) array Lux expects.
+gather_batch(store::TileStore, serial_ids::AbstractVector{<:Integer}) =
+    stack_tiles([tile(store, s) for s in serial_ids])
+
+# A class's serial_ids served in a StableRNG-driven order, reshuffled each epoch. A draw
+# never straddles an epoch boundary: if fewer than k remain in the current shuffle we
+# reshuffle and serve from the fresh one, so every batch is drawn from a single epoch and is
+# therefore duplicate-free, and each epoch visits the whole pool once before repeating — the
+# property the wide-pool-traversal gate rests on. The few-scene tail dropped at a boundary is
+# reshuffled back in on the next epoch.
+mutable struct ClassQueue
+    pool::Vector{Int}
+    rng::StableRNG
+    order::Vector{Int}
+    cursor::Int
+end
+
+ClassQueue(pool::Vector{Int}, rng::StableRNG) = ClassQueue(pool, rng, Int[], 1)
+
+function draw!(q::ClassQueue, k::Integer)
+    k <= length(q.pool) || error("cannot draw $k from a pool of $(length(q.pool))")
+    if q.cursor > length(q.order) || length(q.order) - q.cursor + 1 < k
+        q.order = q.pool[stable_sample(q.rng, length(q.pool), length(q.pool))]
+        q.cursor = 1
+    end
+    out = q.order[q.cursor:q.cursor + k - 1]
+    q.cursor += k
+    return out
+end
+
+# Fixed-1:1 class-balanced sampler over one cell's pools. Batch composition is held at
+# CONTROLS.batch_composition (1:1) regardless of the cell's effective prior — the prior is
+# carried by the loss weight, not the batch (D26) — so every cell sees the same per-batch
+# class mix and BatchNorm stays comparable. Positive and negative orders run on independent
+# StableRNG streams split off the cell seed, so the two classes cycle independently and the
+# whole thing is reproducible from the seed alone.
+mutable struct BalancedSampler
+    pos::ClassQueue
+    neg::ClassQueue
+    n_pos::Int
+    n_neg::Int
+end
+
+function BalancedSampler(positives::Vector{Int}, negatives::Vector{Int}, seed::Integer;
+                         batch_size::Integer = 128, composition::NTuple{2,Int} = (1, 1))
+    units = sum(composition)
+    batch_size % units == 0 ||
+        error("batch_size $batch_size not divisible by composition sum $units")
+    per   = batch_size ÷ units
+    n_pos = composition[1] * per
+    n_neg = composition[2] * per
+
+    master  = StableRNG(seed)
+    pos_rng = StableRNG(rand(master, UInt64))
+    neg_rng = StableRNG(rand(master, UInt64))
+    return BalancedSampler(ClassQueue(sort(positives), pos_rng),
+                           ClassQueue(sort(negatives), neg_rng),
+                           n_pos, n_neg)
+end
+
+# The next batch as (serial_ids, labels) — positives first, then negatives. No pixels touched
+# here, so composition and ordering are testable without the store.
+function next_ids!(s::BalancedSampler)
+    pos    = draw!(s.pos, s.n_pos)
+    neg    = draw!(s.neg, s.n_neg)
+    ids    = vcat(pos, neg)
+    labels = vcat(ones(Float32, s.n_pos), zeros(Float32, s.n_neg))
+    return ids, labels
+end
+
+# The next batch as model input: (W, H, 1, batch) tiles and the matching label vector.
+function next_batch!(s::BalancedSampler, store::TileStore)
+    ids, labels = next_ids!(s)
+    return gather_batch(store, ids), labels
+end
