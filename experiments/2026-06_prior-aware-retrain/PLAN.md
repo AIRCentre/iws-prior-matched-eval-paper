@@ -180,9 +180,10 @@ archive drift). Its region unit is an explicit cell scheme, not a link radius (D
 Settled in iws-3 since this design was first drafted: the spatial unit (footprint
 overlap, D20), the no-temporal-sub-cut acquisition split with sub-day glue (D21),
 negative attachment (D22), and the dev/lockbox sizing — the positive partitions are
-sized by the confidence-interval half-width required on recall at the 0.80 operating
-point (the binding metric, since precision's interval is carried by the abundant
-negatives at the fixed prior), giving a lockbox of 1,537 positives and a dev of 865,
+sized by the recall confidence-interval half-width (h=0.02; the binding metric, since
+precision's interval is carried by the abundant negatives at the fixed prior), the
+lockbox at the 0.80 recall floor (1,537) and the dev at the expected 0.90 operating
+recall (865) (D23),
 with singletons admitted to test and tagged so the interpolation number is reportable
 with and without them, drawn under a fixed recorded seed. Still open: the concrete
 equal-area cell scheme for the extrapolation region key. On evaluation weighting there

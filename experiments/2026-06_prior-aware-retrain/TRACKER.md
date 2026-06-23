@@ -33,7 +33,7 @@ Scripted manifest of the validated pool at a fixed timestamp (`serial_id` / `esa
 + verdict-derived label), archived as the run's data pin (D09). Replaces the
 unrecoverable platform training snapshot. Artefact → `manifest/`.
 
-## S3 — Spatial structure of positives · in-progress · opens iws-3
+## S3 — Spatial structure of positives · done · iws-3
 Stage 2a done 2026-06-21, then reopened and redone: the centroid-radius grouping
 (D19) was superseded by **true-footprint-overlap** (D20). The WV footprint proved far
 larger than the link radius — so scenes sharing most of their pixels were split into
@@ -43,15 +43,27 @@ both the leakage and the region unit. The spatial leakage unit is now connected
 components of true footprint interior overlap (PostGIS), emitted as a per-positive
 `hotspot_id` table carrying `start_time_utc` (`results/positives_hotspot_id_*`, with
 summary and maps); the region/extrapolation unit is explicitly cell-based, not a
-radius (D20), and is built in S4. Stage 2b next: the within-hotspot temporal window
-cutting each hotspot into near-twin clusters, read off the gap distribution in that
-table. Original task below.
+radius (D20), and is built in S4. Stage 2b done: the within-hotspot gap distribution proved an orbit-repeat ladder,
+not duplication, so there is no temporal sub-cut and the near-twin-cluster sub-unit is
+dissolved — only sub-day pairs (under a day) are glued, and the recurrence structure is
+handed to S4 site weighting (D21). Original task below.
 Query `metadata` lat/lon for the verified positives; characterise the hotspot
 distribution (recurrence, dominance, isolated detections). This is the empirical
 input that fixes the near-twin cluster definition — it is *not* assumed in `PLAN.md`.
 Artefact → `results/`; read into the split design.
 
-## S4 — Leakage-safe split · todo · depends S3 · iws-3
+## S4 — Leakage-safe split · done · iws-3
+Done 2026-06-23. The interpolation split is built and committed
+(`scripts/build_split_manifest.jl`, `manifest/split_manifest_*`,
+`results/split_sizing_basis_*`; lab 84db165). The near-twin-cluster unit was dissolved
+(D21): the leakage unit is the footprint-overlap hotspot (D20), the split is a
+within-hotspot acquisition split with only sub-day pairs glued, negatives attach per
+D22, and the positive partitions are CI-sized at h=0.02 — lockbox at the 0.80 recall
+floor (1,537), dev at the expected 0.90 (865) — per D23/D24. Both evaluation weightings
+remain computable from the manifest's `hotspot_id`. Residual (non-blocking): seal the
+lockbox to S3 (membership already frozen by the commit) and build the
+separately-reported extrapolation read once the equal-area cell scheme is set (open
+since D20/D22). Original task below.
 Build train / dev / lockbox on the near-twin cluster unit (hotspot × short time
 window). Interpolation default; optional held-out-region extrapolation partition.
 Size the positive partition by the CI needed on precision/recall (from S3's counts).
