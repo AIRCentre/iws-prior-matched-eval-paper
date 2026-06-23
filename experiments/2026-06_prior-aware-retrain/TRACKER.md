@@ -73,18 +73,28 @@ weightings (operationally-weighted; macro across hotspots) are computable.
 Artefacts → `manifest/` (split assignment) + `results/` (CI sizing basis).
 
 ## S5 — Arm config + shared controls · todo · depends S2,S4
-`config/`: Arm A (1:1, narrow) and Arm C (swept toward ~1:19, wide) definitions plus
-the shared controls (z-score μ=0.380/σ=0.156, AdamW one-cycle recipe, augmentation
-off). One config object per arm; the controls block is shared, not copied, to keep a
-single source of truth.
+`config/controls.jl` + `config/arms.jl`: the shared control block (deployed recipe per
+D25 — Adam/no-wd, plain BCE, [0,1], head dropout 0.3, peak lr 4e-4, cosine+warmup, fixed
+1:1 batch composition, prior by loss weight, augmentation off; step budget set by the S6
+probe) and the four factorial cells A/C/D/E over (variety, ratio) at five seeds (D26).
+Composition expressed as a rule the harness resolves against split_manifest — counts stay
+in the manifest (single source of truth). Declarative :symbol config, dependency-free;
+structural self-check in arms.jl. Done when both files are committed and check_config
+passes; the behavioural realisation tests are S6.
 
 ## S6 — Training + evaluation harness · todo · depends S1,S5 · shared src/
-Shared harness in the lab repo `src/`: data loading reproducing the Images N0f8 →
-[0,1] → z-score chain; training loop on the pinned controls; evaluation at the
-operational prior; ROC-AUC; precision@recall-0.80; post-hoc prior calibration for
-Arm B. Measurement built in (timing, row counts, throughput, energy). Tests for the
-preprocessing chain, the prior-scoring, and the calibration before any run is
-trusted (technical rule 8).
+Shared harness in the lab repo `src/`: data loading reproducing the Images N0f8 -> [0,1]
+chain (no z-score, D25); the two decoupled knobs of D26 — a fixed-1:1 class-balanced
+minibatch sampler over a per-cell negative pool, and a class-weighted BCE realising the
+configured effective prior; training loop on the pinned controls (Adam/no-wd,
+cosine+warmup, fixed step budget); evaluation at the operational prior; ROC-AUC;
+precision@recall-0.80; post-hoc prior calibration for Arm B. Measurement built in (timing,
+row counts, throughput, energy). Gating tests before any run is trusted (technical rule 8):
+the preprocessing chain; the prior-scoring; the calibration; **the weighted loss actually
+realises the configured effective prior per cell** (a miswired class weight silently
+confounds the factorial); and **the wide cells traverse their full negative pool** within
+the step budget (else "wide" is nominal). A convergence probe (baseline + one wide cell)
+sets CONTROLS.total_steps before the twenty runs.
 
 ## S7 — Run Arm A (baseline) · todo · depends S6
 Same-snapshot 1:1 retrain on the L4. Scores + metrics → `results/` artefact.

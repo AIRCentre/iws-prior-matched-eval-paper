@@ -51,74 +51,94 @@ them apart rather than moving them together blindly.
 
 ## Independent variable and levels
 
-The independent variable is the training-set composition. Iteration 1 runs a
-**combined treatment** in which ratio and variety move together, against a
-same-snapshot baseline, with attribution recovered through metrics rather than
-through extra conditions (D03). The clean 2×2 factorial that would separate ratio
-from variety by construction is held in reserve and spent only if the metric
-attribution fails to give a clean steer (see Decision rule).
+The independent variable is the training-set composition, decomposed into two
+orthogonal levers (D02, D26): **variety** — the number of distinct verified
+negatives the model trains against — and **ratio** — the effective class prior the
+loss optimises. Iteration 1 runs the **full 2x2 factorial** over these levers at
+five seeds per cell (twenty runs), not the diagonal-plus-calibration of the first
+draft. Compute is cheap and preparation is the binding cost, so the factorial is
+built in by default rather than held in reserve: it separates ratio from variety by
+construction instead of inferring the split through metrics.
 
-The 2×2 frame, for orientation:
+The two levers are realised by *separate mechanisms* so they stay independent (D26).
+Variety is set by the pool of distinct negatives drawn — narrow = a per-seed nested
+subset sized to the train positives, wide = the full train-negative pool. Ratio is
+set *only* by a class-weighted loss, never by the negative draw, on top of a minibatch
+composition held fixed at 1:1 in every cell. Realising the prior by reweighting rather
+than by resampling is what keeps it from collapsing back onto variety; fixing the batch
+composition is what keeps BatchNorm comparable across cells (the architecture carries
+BatchNorm in every block, D25).
 
-| ratio \ variety | narrow (downsample to positive count) | wide (full verified-negative pool) |
+| ratio (rows) / variety (cols) | narrow (subset = train-positive count) | wide (full negative pool) |
 |---|---|---|
-| **1:1**  | **Arm A** — baseline (current recipe) | factorial cell (reserved) |
-| **~1:19** | factorial cell (reserved)             | **Arm C** — combined treatment |
+| **balanced (1:1)**      | **A** — deployed-recipe baseline | **D** — variety isolated   |
+| **operational (~1:18)** | **E** — prior isolated           | **C** — combined treatment |
 
-Iteration 1 runs the diagonal — Arm A and Arm C — plus a third arm that is not a
-training condition at all:
+The four cells, each trained five times under distinct seeds:
 
-- **Arm A — same-snapshot 1:1 baseline.** The current recipe, retrained on our own
-  pinned snapshot (D04). Negatives downsampled to the positive count. This is the
-  thing to beat. It is *not* the deployed June model: reusing the deployed model
-  would confound method with data vintage, and the June training snapshot is
-  unrecoverable from the database anyway (`training_runs` records outputs only). The
-  June model is the natural-experiment reference (D12), not a controlled arm.
-- **Arm C — combined treatment.** The full verified-negative pool against the
-  positives, at a training ratio swept toward the operational ~1:19 end. Variety and
-  ratio move together here by construction — which is exactly why a single run cannot
-  separate H1 from H2 on its own, and why Arm B exists.
-- **Arm B — calibrated baseline.** Arm A's *identical trained model* with post-hoc
-  prior correction laid over its scores (Saerens-style prior adjustment toward the
-  operational prior; saerens2002, heiser2021 = key 05). No retrain, no new negatives.
-  It answers: what would simply fixing the prior mismatch on the old model have
-  bought, without training on more data?
+- **A — deployed-recipe baseline.** Narrow, balanced: a same-snapshot retrain of the
+  deployed recipe (D04, D25), negatives a positive-count subset, effective prior 1:1.
+  The thing to beat. Not the deployed June model — reusing it would confound method
+  with data vintage, and its training snapshot is unrecoverable from the database
+  anyway. The June model is the natural-experiment reference (D12), not a controlled arm.
+- **C — combined treatment.** Wide, operational: the full verified-negative pool,
+  effective prior at the train split's natural operational end (~1:18). Both levers at
+  their treatment setting.
+- **D — variety isolated.** Wide, balanced: the full negative pool reweighted to a 1:1
+  effective prior. **D - A** is the variety effect (H2) at a fixed prior — same prior,
+  more distinct negatives.
+- **E — prior isolated.** Narrow, operational: the positive-count negative subset
+  reweighted to the operational prior. **E - A** is the prior effect (H1) at minimal
+  variety — same negatives, different prior.
 
-The training ratio is now reachable at the operational end because positive-rotation
-augmentation is held **off** across all arms (see Controls) — with 4× augmentation
-the negative pool caps the achievable ratio at roughly 1:5, well short of 1:19; with
-augmentation off it reaches ~1:19.
+Each main effect is thus estimated twice (variety: D - A and C - E; ratio: E - A and
+C - D), with the interaction available as A - D - E + C, and the five seeds give the
+within-cell variance these contrasts are tested against.
+
+A fifth condition, not a training run: **Arm B — calibrated baseline.** Arm A's trained
+model with post-hoc prior correction over its scores (Saerens-style adjustment toward
+the operational prior; saerens2002, heiser2021 = key 05). No retrain. In the first draft
+Arm B was load-bearing for attribution; with the factorial it is demoted to a
+**corroborating overlay** — it answers the cheap-fix question (what would calibrating the
+old model alone have bought?) but attribution now rests on the factorial contrasts.
+
+Augmentation is held **off** across all cells (D15; rationale corrected by D25 — the
+deployed recipe augments both classes then balances, so it never moved the ratio, and
+aug-off is justified by clean lever isolation, not by ratio reachability). The
+operational ratio is reached by loss weighting, not by the achievable data proportion,
+so the negative pool's natural ceiling does not constrain it.
 
 ## Controls
 
-Held identical across Arm A and Arm C so the data composition is the only thing that
-moves. The values are SAR_CNN v2's real recipe, confirmed against the GMD draft
-(pinelo2026 = key 00), not assumed:
+Held identical across all four cells so the data composition is the only thing that
+moves. The values are the **deployed `ml_trainer` recipe** (D25), read from the code
+that produced the operational model — not the GMD draft, which describes a different
+network (iws-10):
 
-- **Preprocessing.** Greyscale → resize 256×256 → single-channel Float32 →
-  z-score with μ = 0.380, σ = 0.156 (the statistics embedded in the checkpoint),
-  reproducing the `Images` N0f8 → [0,1] → z-score chain exactly. Not plain [0,1]
-  (D13).
-- **Architecture.** SAR_CNN v2, the byte-identical Lux struct and forward pass
-  shared with `ml_classifier`'s `model_defs.jl`; types must resolve as `Main.SAR_CNN`
-  (the data contract, iws-6).
-- **Optimiser and schedule.** AdamW, one-cycle 1e-4 → 5e-4, weight decay 0.01, 100
-  epochs, batch 128 (micro-batch 64 with gradient accumulation), label smoothing
-  α = 0.1, progressive spatial dropout, head dropout 0.40.
-- **Augmentation — OFF across the iteration-1 arms.** A deliberate, documented
-  deviation from the deployed recipe (D-augmentation decision, this session). The
-  deployed recipe rotates positives 90°/180°/270° (4×). That quadruples the minority
-  class and so pushes the training ratio away from the operational end — directly
-  opposing H1 — and, given our negative pool, makes the operational ratio
-  unreachable. The baseline's job is to isolate the data lever, not to replicate the
-  deployed pipeline byte-for-byte; the deployed model is the natural-experiment
-  reference, not the control. A faithful augmentation-on replication arm is available
-  as a separate later question if we want to show augmentation is not where the win
-  lives. Augmentation, if ever reintroduced, is train-partition only and never
-  touches dev or lockbox.
-- **Snapshot, split, and scoring.** The same pinned data snapshot (D09), the same
-  leakage-safe split (below), and evaluation at the operational prior (D05) for both
-  arms.
+- **Preprocessing.** Greyscale -> resize 256x256 -> single-channel Float32 in **[0,1]**
+  (the `Images` N0f8 -> [0,1] chain), reproducing `ml_classifier` exactly. No z-score
+  (D25 supersedes D13's z-score assumption).
+- **Architecture.** SAR_CNN v2, the byte-identical Lux struct shared with
+  `ml_classifier`'s `model_defs.jl`: three Conv->BatchNorm->ReLU(->MaxPool) blocks
+  (channels 1->16->32->64), global-average aggregation, a 64->32->1 head with dropout
+  0.3. Types resolve as `Main.SAR_CNN` (the data contract, iws-6). Held fixed as the
+  substrate for the whole factorial (D25); a better architecture is a sequenced later
+  intervention, not a change inside iteration 1.
+- **Optimiser.** Plain Adam, no weight decay (deployed; not AdamW), peak learning rate
+  4e-4 (the deployed value, anchored not re-tuned).
+- **Schedule and length.** A single step-defined schedule applied identically to every
+  run: cosine decay with a short linear warmup. Training length is one fixed step budget,
+  equal across all twenty runs, set by a convergence probe (D26) — not carried over from
+  the deployed "100 epochs, step-decay" recipe, which is defined in the epoch/1:1 regime
+  the factorial leaves. Equalising on steps rather than epochs keeps the wide cells from
+  receiving more gradient updates than the narrow ones.
+- **Batch.** 128, minibatch composition fixed at 1:1 in every cell so BatchNorm sees the
+  same per-batch class mix regardless of pool size (D26).
+- **Loss.** Plain BCE (deployed; no label smoothing), with class weighting as the sole
+  instrument that sets the effective prior per cell (D26).
+- **Augmentation — OFF** across all cells (D15, rationale per D25).
+- **Snapshot, split, and scoring.** The same pinned snapshot (D09), the same leakage-safe
+  split (below), evaluation at the operational prior (D05) for every cell.
 
 ## Leakage-safe split
 
@@ -194,52 +214,52 @@ per-hotspot macro view (even-handed, the weak-spot detector). Report both.
 ## Instrumentation and attribution
 
 Scored on the frozen test set at the operational prior. The headline metrics are
-precision, recall, and F1 at recall ≥ 0.80; energy is tracked alongside (a GOALS
-metric). Measurement is built into the scripts — timing, row counts, batch
-throughput — never noted by hand (technical rule 7).
+precision, recall, and F1 at recall >= 0.80; energy is tracked alongside (a GOALS
+metric). Measurement is built into the scripts — timing, row counts, batch throughput —
+never noted by hand (technical rule 7).
 
-Attribution of the combined treatment to H1 versus H2 (the sharpening of D03):
+With the full factorial (D26) the levers are separated by construction rather than
+inferred, each main effect estimated twice with a within-cell variance from the five
+seeds:
 
-- **ROC-AUC delta (Arm C vs Arm A)** fingerprints **H2**. AUC is prior-invariant by
-  construction (built from within-class TPR and FPR), so an AUC lift is a genuine
-  discrimination gain from negative variety, independent of any prior or threshold.
-- **Arm B − Arm A** (precision at recall 0.80, operational prior) isolates **H1**:
-  the share of the operating-point gain attributable purely to prior correction,
-  achievable post-hoc with no retrain.
-- **Arm C − Arm B** (same metric) is **H2's contribution at the operating point** —
-  the residual the treatment buys over and above what calibration alone would have.
+- **Variety (H2):** D - A and C - E (precision at recall 0.80, operational prior),
+  corroborated by the **ROC-AUC delta**, which is prior-invariant and so reads genuine
+  discrimination gain from negative variety independent of any prior or threshold.
+- **Ratio (H1):** E - A and C - D, the operating-point shift attributable to the
+  effective prior at fixed variety.
+- **Interaction:** A - D - E + C — whether variety's benefit depends on the prior.
 
-The AUC delta and the Arm C − Arm B residual are read together. If AUC barely moved,
-the operating-point gain was mostly calibration even though we retrained; if AUC
-rose, there is genuine new discrimination. precision@recall on its own does *not*
-isolate H1 — it is confounded by H2's discrimination gain — which is the entire
-reason Arm B is in the design. References for the imbalance/decoupling logic:
-kang2020 (key 04, decoupling representation from classifier under long-tailed
-priors); for evaluation under prior/covariate shift, dockes2021 (06) and heiser2021
-(05).
+**Arm B** (post-hoc calibration of A) is retained as a corroborating overlay: it isolates
+the cheap-fix prior correction achievable with no retrain, a cross-check on the H1
+estimate, but is no longer the sole instrument for it. References for the
+imbalance/decoupling logic: kang2020 (04); for evaluation under prior/covariate shift,
+dockes2021 (06) and heiser2021 (05).
 
 ## Decision rule
 
-Pre-registered so the outcome is not argued after the fact. Measured on the **dev**
-set, at the operational prior, at recall ≥ 0.80. The lockbox is not touched here.
+Pre-registered so the outcome is not argued after the fact (D26). Measured on the **dev**
+set, at the operational prior, at recall >= 0.80; the lockbox is not touched here.
 
-Arm C must beat **both** Arm A (raw baseline) and Arm B (calibrated baseline) on
-precision (hence F1), by a margin exceeding the dev-set confidence interval — a bare
-"precision went up" does not qualify. Three branches:
+Across the five seeds per cell, the winning cell is the one with the best mean dev
+precision at recall >= 0.80. It is promoted only if it beats both **A** (raw baseline) and
+**B** (calibrated baseline) by a margin exceeding the replication confidence interval — a
+bare "precision went up" does not qualify, and the five-seed variance is what the margin is
+measured against. The factorial contrasts then attribute the win:
 
-1. **Beats both, with margin.** The retrain earned a real discrimination gain
-   (corroborated by the AUC delta). Pin the model, take the single lockbox read,
-   proceed to promotion consideration.
-2. **Beats Arm A but not Arm B.** The win was prior correction — post-hoc
-   calibration of the existing model reaches the same operating point with no
-   retrain. A genuinely useful operational finding (cheap fix), but H2/variety added
-   no discrimination, so do not promote a retrain on this basis. Revisit.
-3. **Beats neither.** The combined-but-instrumented run failed to give a creditable
-   steer. Spend the reserved 2×2 factorial to separate ratio from variety cleanly.
+1. **A treatment cell beats both, with margin, and the AUC delta corroborates variety.** A
+   real discrimination gain. Pin the model, take the single lockbox read, proceed to
+   promotion consideration.
+2. **The gain is the prior only (E/C beat A but not B; AUC flat).** Post-hoc calibration of
+   the existing model reaches the same operating point with no retrain — a useful
+   operational finding, but variety added no discrimination, so do not promote a retrain on
+   that basis.
+3. **No cell beats the baselines with margin.** The levers did not earn a creditable gain at
+   this snapshot; record the null result and revisit (architecture is the next lever,
+   sequenced after, D25).
 
-The margin-beyond-CI clause and the sealed lockbox are the guard against the
-multiple-testing pressure that repeated dev looks across iterations introduce; the
-dev-set CI is why sizing (iws-3) matters.
+The margin-beyond-CI clause, the replication variance, and the single-touch lockbox together
+guard against the multiple-testing pressure the four-cell grid and repeated dev looks
+introduce.
 
 ## Reporting — the three-number axis
 
