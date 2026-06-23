@@ -72,7 +72,7 @@ Dedup any future augmentation against the split. Freeze the lockbox to S3 storag
 weightings (operationally-weighted; macro across hotspots) are computable.
 Artefacts → `manifest/` (split assignment) + `results/` (CI sizing basis).
 
-## S5 — Arm config + shared controls · todo · depends S2,S4
+## S5 — Arm config + shared controls · done · depends S2,S4
 `config/controls.jl` + `config/arms.jl`: the shared control block (deployed recipe per
 D25 — Adam/no-wd, plain BCE, [0,1], head dropout 0.3, peak lr 4e-4, cosine+warmup, fixed
 1:1 batch composition, prior by loss weight, augmentation off; step budget set by the S6
@@ -96,23 +96,28 @@ confounds the factorial); and **the wide cells traverse their full negative pool
 the step budget (else "wide" is nominal). A convergence probe (baseline + one wide cell)
 sets CONTROLS.total_steps before the twenty runs.
 
-## S7 — Run Arm A (baseline) · todo · depends S6
-Same-snapshot 1:1 retrain on the L4. Scores + metrics → `results/` artefact.
+## S7 — Run the 2×2 factorial · todo · depends S6
+Twenty runs on the L4: the four cells A/C/D/E (D26) at seeds 11, 23, 41, 59, 83, under
+the fixed step budget the S6 probe sets. Variety is the negative pool (narrow = per-seed
+nested subset, wide = full pool); ratio is the loss-weighted effective prior on a fixed
+1:1 batch composition; the deployed recipe and frozen architecture are the controls
+(D25). Per-run scores + metrics (ROC-AUC, average precision, precision@recall-0.80 at
+the operational prior) → `results/` artefacts.
 
-## S8 — Run Arm C (treatment) · todo · depends S6
-Full-variety, operational-ratio retrain on the pinned snapshot. Scores + metrics →
+## S8 — Arm B calibrated overlay · todo · depends S7
+Saerens post-hoc prior correction over Arm A's scores; no retrain. Corroborating, not
+load-bearing — it answers the cheap-fix question (what calibrating the old model alone
+would buy), with attribution resting on the factorial contrasts (D26). Metrics →
 `results/` artefact.
 
-## S9 — Arm B (calibrated baseline) · todo · depends S7
-Post-hoc prior correction over Arm A's scores; no retrain. Metrics → `results/`
-artefact.
+## S9 — Attribution + decision rule · todo · depends S7,S8
+On dev at the operational prior, recall ≥ 0.80: the paired contrasts — variety (D−A,
+C−E) corroborated by the prior-free ROC-AUC delta, ratio (E−A, C−D), interaction
+(A−D−E+C) — read against the five-seed within-cell variance, with Arm B a cross-check
+on the prior effect. Resolve the pre-registered decision rule to one of its three
+branches; write the reasoning to `FINDINGS.md`, pointing at the S7/S8 artefacts.
 
-## S10 — Attribution + decision rule · todo · depends S7,S8,S9
-On the dev set: AUC delta (H2), Arm B − Arm A (H1), Arm C − Arm B (H2 at the
-operating point). Resolve the decision rule to one of its three branches. Write the
-reasoning to `FINDINGS.md`, pointing at the S7–S9 artefacts.
-
-## S11 — Headline read or factorial · todo · depends S10
-Branch 1 → single lockbox read (the one touch) → artefact + the new model's
-three-number row. Branch 2 → record the calibration-only finding; no retrain
-promotion. Branch 3 → open the reserved 2×2 factorial as its own design step.
+## S10 — Headline lockbox read or null · todo · depends S9
+Branch 1 → the single lockbox touch → artefact + the new model's three-number row.
+Branch 2 → record the calibration-only finding; no retrain promotion. Branch 3 → null
+result; architecture is the next lever, sequenced after (D25).
