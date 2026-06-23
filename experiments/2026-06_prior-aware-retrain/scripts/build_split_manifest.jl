@@ -13,6 +13,10 @@
 # against the locked counts. Every structural invariant is checked before a byte is
 # written.
 #
+# The dataset manifest is pinned to S3, not committed (manifest/pin_20260621T120557Z.json).
+# Materialise it into manifest/ from that pin before running, e.g.:
+#   mcli cp s3ac/wws-jpinelo/iws-classifier/experiments/2026-06_prior-aware-retrain/manifest/dataset_manifest_20260621T120557Z.csv experiments/2026-06_prior-aware-retrain/manifest/
+#
 # Run on the webtop under the iteration analysis env:
 #   cd /config/repos/iws-classifier-lab
 #   /config/.julia/juliaup/julia-1.10.11+0.x64.linux.gnu/bin/julia \
@@ -39,13 +43,12 @@ const N_NEG   = 126_742
 const PRIOR_TOL = 0.001       # realised prior lands on 0.05 at 19×; this only trips on a gross error
 
 const EXP = "/config/repos/iws-classifier-lab/experiments/2026-06_prior-aware-retrain"
-const TMP = "/tmp"
 
-manifest_path  = joinpath(TMP, "dataset_manifest_$(PIN).csv")
+manifest_path  = joinpath(EXP, "manifest", "dataset_manifest_$(PIN).csv")
 hotspot_path   = joinpath(EXP, "results",  "positives_hotspot_id_$(PIN).csv")
-pos_glue_path  = joinpath(TMP, "2c_pos_subday_edges.csv")
-neg_glue_path  = joinpath(TMP, "2c_neg_subday_edges.csv")
-colocated_path = joinpath(TMP, "2c_neg_colocated_ids.csv")
+pos_glue_path  = joinpath(EXP, "results",  "2c_pos_subday_edges.csv")
+neg_glue_path  = joinpath(EXP, "results",  "2c_neg_subday_edges.csv")
+colocated_path = joinpath(EXP, "results",  "2c_neg_colocated_ids.csv")
 
 out_manifest = joinpath(EXP, "manifest", "split_manifest_$(PIN).csv")
 out_sizing   = joinpath(EXP, "results",  "split_sizing_basis_$(PIN).json")
