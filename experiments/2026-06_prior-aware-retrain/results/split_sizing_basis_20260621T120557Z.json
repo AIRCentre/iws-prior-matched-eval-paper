@@ -1,0 +1,35 @@
+{
+    "dev": {
+        "neg": 16435,
+        "n_target": 865,
+        "neg_target": 16435,
+        "singletons": 154,
+        "prior_realised": 0.05,
+        "pos": 865,
+        "recall_p": 0.9
+    },
+    "totals": {
+        "neg": 126742,
+        "scenes": 133610,
+        "pos": 6868
+    },
+    "prior": 0.05,
+    "pin": "20260621T120557Z",
+    "seed": 11,
+    "lockbox": {
+        "neg": 29203,
+        "n_target": 1537,
+        "neg_target": 29203,
+        "singletons": 271,
+        "prior_realised": 0.05,
+        "pos": 1537,
+        "recall_p": 0.8
+    },
+    "z": 1.96,
+    "halfwidth": 0.02,
+    "train": {
+        "neg": 81104,
+        "pos": 4466
+    },
+    "read": "interpolation"
+}
