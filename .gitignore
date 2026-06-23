@@ -31,3 +31,6 @@ JuliaLocalPreferences.toml
 
 # per-experiment analysis env Manifests are pinned and committed (D18)
 !experiments/**/analysis/Manifest.toml
+
+# harness env Manifest is pinned and committed (S6), same rule as the analysis envs (D18)
+!experiments/**/harness/Manifest.toml
