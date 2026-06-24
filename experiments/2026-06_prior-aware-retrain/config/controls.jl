@@ -56,12 +56,11 @@ const CONTROLS = (
     # Augmentation off across all cells (D15; rationale corrected by D25).
     augmentation = :off,
 
-    # One fixed step budget, equal across all 20 runs, set by the S6 convergence
-    # probe (large enough that the wide cells both plateau and traverse their
-    # 81k-negative pool; at batch 32 a wide-pool epoch is ~5,069 steps). Unset here
-    # on purpose — the probe fills it, and assert_runnable refuses to let a run
-    # consume a nothing.
-    total_steps = nothing,
+    # One fixed step budget, equal across all 20 runs (D26), set at 30000: above
+    # every cell's convergence knee across the full plateau-detection sensitivity
+    # grid (S6 probe, D29), with cosine annealing on top. At batch 32 a wide-pool
+    # epoch is ~5,069 steps, so this is ~6 epochs and clears the wide-pool traversal.
+    total_steps = 30000,
 
     # Scoring at the operational prior (D05), never balanced.
     scoring_prior = 0.05,
