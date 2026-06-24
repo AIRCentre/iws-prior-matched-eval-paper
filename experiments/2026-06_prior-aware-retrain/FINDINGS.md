@@ -30,21 +30,42 @@ and the dev/lockbox sizing; the drop in independent units versus the radius grou
 the deliberate, leakage-safe direction, and the positive budget — not the unit count —
 remains the binding constraint on lockbox CIs.
 
-## Arm A — same-snapshot 1:1 baseline (S7)
-_Pending._ Artefact: `results/…`. The number to beat, at the operational prior.
+## Iteration-1 factorial (S7) and attribution (S9)
+Artefacts: `results/factorial_summary.md`, `factorial_cellmeans.csv`,
+`factorial_contrasts.csv`, `factorial_d07.csv`, `figures/factorial_interaction.*`.
+Decision trail: D25, D26, D31.
 
-## Arm B — calibrated baseline (S9)
-_Pending._ Artefact: `results/…`. What post-hoc prior correction alone recovers
-(the H1 share).
+The twenty-run 2×2 (variety {narrow, wide} × ratio {balanced, operational}, five seeds)
+separates the two data levers cleanly, read by the seed-paired contrasts on dev at the
+operational prior. Negative variety is the precision lever: widening the negative pool from
+the 1:1 recipe's downsample to the full pool lifts prior-matched precision at recall 0.80
+over the same-snapshot baseline, the gain clear of the five-seed CI and corroborated by a
+matching lift in ROC-AUC — the prior-free ranking metric, the H2 fingerprint. Training at
+the operational class ratio is not: it yields no operating-point precision gain and
+slightly lowers AUC, so H1 — the leading diagnosis, that the over-firing was a
+training-prior mismatch — is refuted at the recall-pinned operating point. The over-firing
+is a calibration/score-shift effect, not a curve property: the operational-ratio cells
+reach the recall floor only at a much lower threshold, the signature of scores shifted by
+the loss weighting rather than of a better-separated curve. The combined cell sits within
+the seed scatter, variety's gain partly cancelled by the prior's drag; the interaction is
+null. Best cell is D (wide, balanced).
 
-## Arm C — combined treatment (S8)
-_Pending._ Artefact: `results/…`. Variety + operational ratio together.
+The D07 axis (partial) makes the headline gap concrete: per cell, the balanced-test
+precision far overstates the operational-prior precision — the cautionary half of the
+contribution. Its real-operational column and the old-model row await deployment and
+iws-10 respectively. The data levers alone do not reach the 0.90 interim operational bar —
+established here, not assumed — so the network architecture is the confirmed next lever
+(D32); iteration-1 is reported dev-only, with the single lockbox read reserved for the
+strongest post-architecture model.
 
-## Attribution and decision (S10)
-_Pending._ Artefacts: the S7–S9 results. The AUC delta (H2), Arm B − Arm A (H1),
-Arm C − Arm B (H2 at the operating point), read together; which decision-rule branch
-the iteration resolved to, and why.
+## Calibration cross-check (S8) — Arm B
+_Pending._ Artefact: `results/…`. Saerens prior-correction over Arm A's scores, no retrain.
+Reframed (D31) from a precision contender — calibration is monotone, so it cannot move
+precision at a recall-pinned operating point — to corroboration of the H1 refutation
+(honest probabilities, operating-point precision unchanged) plus the calibrated leg of the
+D07 axis.
 
-## Headline / next move (S11)
-_Pending._ Either the single lockbox read (artefact + the new model's three-number
-row) or the calibration-only finding or the factorial trigger.
+## Headline lockbox read or null (S10)
+_Pending._ Artefacts: the S7–S9 results and the post-architecture model. Reserved for the
+strongest model after the architecture iteration (D32); the new model's three-number row
+follows its deployment. Touched once.
