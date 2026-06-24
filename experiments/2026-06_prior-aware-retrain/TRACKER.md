@@ -82,7 +82,7 @@ in the manifest (single source of truth). Declarative :symbol config, dependency
 structural self-check in arms.jl. Done when both files are committed and check_config
 passes; the behavioural realisation tests are S6.
 
-## S6 — Training + evaluation harness · todo · depends S1,S5 · shared src/
+## S6 — Training + evaluation harness · done · depends S1,S5 · shared src/
 Shared harness in the lab repo `src/`: data loading reproducing the Images N0f8 -> [0,1]
 chain (no z-score, D25); the two decoupled knobs of D26 — a fixed-1:1 class-balanced
 minibatch sampler over a per-cell negative pool, and a class-weighted BCE realising the
@@ -96,7 +96,7 @@ confounds the factorial); and **the wide cells traverse their full negative pool
 the step budget (else "wide" is nominal). A convergence probe (baseline + one wide cell)
 sets CONTROLS.total_steps before the twenty runs.
 
-## S7 — Run the 2×2 factorial · todo · depends S6
+## S7 — Run the 2×2 factorial · done · depends S6
 Twenty runs on the L4: the four cells A/C/D/E (D26) at seeds 11, 23, 41, 59, 83, under
 the fixed step budget the S6 probe sets. Variety is the negative pool (narrow = per-seed
 nested subset, wide = full pool); ratio is the loss-weighted effective prior on a fixed
@@ -104,13 +104,13 @@ nested subset, wide = full pool); ratio is the loss-weighted effective prior on 
 (D25). Per-run scores + metrics (ROC-AUC, average precision, precision@recall-0.80 at
 the operational prior) → `results/` artefacts.
 
-## S8 — Arm B calibrated overlay · todo · depends S7
+## S8 — Arm B calibrated overlay · todo · depends S9
 Saerens post-hoc prior correction over Arm A's scores; no retrain. Corroborating, not
 load-bearing — it answers the cheap-fix question (what calibrating the old model alone
 would buy), with attribution resting on the factorial contrasts (D26). Metrics →
 `results/` artefact.
 
-## S9 — Attribution + decision rule · todo · depends S7,S8
+## S9 — Attribution + decision rule · in-progress · depends S7
 On dev at the operational prior, recall ≥ 0.80: the paired contrasts — variety (D−A,
 C−E) corroborated by the prior-free ROC-AUC delta, ratio (E−A, C−D), interaction
 (A−D−E+C) — read against the five-seed within-cell variance, with Arm B a cross-check
