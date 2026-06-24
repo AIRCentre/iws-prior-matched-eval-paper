@@ -21,14 +21,19 @@
 using Lux, Optimisers, Zygote, LuxCUDA, StableRNGs
 using Printf, Dates
 
-# Linear warmup 0 -> peak over the first warmup_frac of the budget, then cosine
-# decay peak -> 0 over the remainder. All-Float32 so the optimiser eta does not
-# get silently promoted. warmup_frac is the only discretionary knob (CONTROLS).
-function lr_at(step::Integer, total_steps::Integer; peak::Real, warmup_frac::Real)
+# Linear warmup 0 -> peak over the first warmup_frac of the budget, then either
+# cosine decay peak -> 0 over the remainder (:cosine_warmup, the production runs) or
+# hold at peak (:warmup_constant, the convergence probe — so the dev-AUC plateau
+# reflects intrinsic convergence at a fixed LR, not the LR annealing to 0, D28).
+# All-Float32 so the optimiser eta does not get silently promoted.
+function lr_at(step::Integer, total_steps::Integer; peak::Real, warmup_frac::Real,
+               schedule::Symbol = :cosine_warmup)
     warmup = max(1, round(Int, warmup_frac * total_steps))
     if step <= warmup
         return Float32(peak) * Float32(step) / Float32(warmup)
     end
+    schedule === :warmup_constant && return Float32(peak)
+    schedule === :cosine_warmup || error("unknown schedule $schedule")
     prog = (step - warmup) / max(1, total_steps - warmup)
     return Float32(peak) * 0.5f0 * (1f0 + Float32(cos(π * prog)))
 end
@@ -89,6 +94,7 @@ end
 # cadence; the production runs leave them off (defaults nothing/0) and the loop is
 # byte-for-byte the same as before.
 function train_cell(rows, store, arm, seed; total_steps, out_dir, peak, warmup_frac,
+                    schedule = :cosine_warmup,
                     device = gpu_device(), batch_size = 128,
                     log_every = 50, ckpt_every = 0,
                     eval_hook = nothing, eval_every = 0)
@@ -127,7 +133,7 @@ function train_cell(rows, store, arm, seed; total_steps, out_dir, peak, warmup_f
         x, y = next_batch!(sampler, store)
         x = x |> device
         y = y |> device
-        lr = lr_at(step, total_steps; peak = peak, warmup_frac = warmup_frac)
+        lr = lr_at(step, total_steps; peak = peak, warmup_frac = warmup_frac, schedule = schedule)
         Optimisers.adjust!(tstate.optimizer_state, lr)
         _, loss, _, tstate = Lux.Training.single_train_step!(AutoZygote(), objective, (x, y), tstate)
         push!(window, Float32(loss))

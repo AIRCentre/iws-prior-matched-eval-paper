@@ -4,12 +4,16 @@
 # probe budget, scoring the dev split every --eval-every steps through eval.jl's
 # score_split + metrics.jl, and writes one dev curve covering all four cells.
 #
-# It does NOT set CONTROLS.total_steps. That is a deliberate edit to controls.jl,
-# read off this curve under the pre-registered plateau rule (smallest whole
-# wide-epoch by which every cell's dev AUC has reached and held within 0.005 of its
-# probe maximum, plus one epoch of margin, never below the 1,268-step traversal
-# floor), recorded with its evidence as a decision — so the chosen value stays on
-# the record rather than being silently baked in.
+# The probe trains under a constant-LR schedule (linear warmup, then hold at peak),
+# NOT the cosine the production runs use, so the dev-AUC plateau reflects intrinsic
+# convergence at a fixed LR rather than the LR annealing to ~0 (which would confound
+# the read; a mid-cosine point also would not match a real cosine run of that
+# length). It does NOT set CONTROLS.total_steps: that is a deliberate controls.jl
+# edit, read off this curve under the pre-registered rule — the step S by which every
+# cell's dev AUC has reached and held within 0.005 of its probe maximum; total_steps
+# = S plus one wide-pool epoch of margin, never below the one-epoch traversal floor
+# (5,069 steps at batch 32). The production runs then use cosine-over-total_steps
+# (the train.jl default), fine-tuning into the optimum. Recorded as a decision (D28).
 #
 #   julia --project=<harness> convergence_probe.jl [--steps N] [--eval-every K] [--out CSV]
 #
@@ -34,8 +38,8 @@ include(joinpath(EXP, "config", "controls.jl"))
 include(joinpath(EXP, "config", "arms.jl"))
 
 function parse_args(args)
-    steps      = 12000
-    eval_every = 500
+    steps      = 30000
+    eval_every = 1000
     stamp      = Dates.format(now(UTC), dateformat"yyyymmddTHHMMSSZ")
     out        = joinpath(EXP, "results", "probe_curve_$(stamp).csv")
     manifest   = joinpath(EXP, "manifest", "split_manifest_20260621T120557Z.csv")
@@ -97,7 +101,7 @@ function main()
         train_cell(rows, store, arm, seed;
                    total_steps = steps, out_dir = out_dir,
                    peak = Float32(CONTROLS.peak_lr), warmup_frac = Float32(CONTROLS.warmup_frac),
-                   batch_size = CONTROLS.batch_size,
+                   schedule = :warmup_constant, batch_size = CONTROLS.batch_size,
                    log_every = 200, eval_hook = hook, eval_every = eval_every)
     end
     @info "probe complete" out

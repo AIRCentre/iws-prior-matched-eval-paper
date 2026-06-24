@@ -46,6 +46,15 @@ train_rows(n_pos, n_neg) =
           lr_at(700, ts; peak = peak, warmup_frac = wf)                 # monotone decay after peak
 end
 
+@testset "lr_at :warmup_constant (probe schedule)" begin
+    ts, peak, wf = 1000, 4f-4, 0.05
+    @test lr_at(1,   ts; peak = peak, warmup_frac = wf, schedule = :warmup_constant) ≈ peak / 50
+    @test lr_at(50,  ts; peak = peak, warmup_frac = wf, schedule = :warmup_constant) ≈ peak
+    @test lr_at(500, ts; peak = peak, warmup_frac = wf, schedule = :warmup_constant) ≈ peak   # held, not decayed
+    @test lr_at(ts,  ts; peak = peak, warmup_frac = wf, schedule = :warmup_constant) ≈ peak
+    @test_throws ErrorException lr_at(500, ts; peak = peak, warmup_frac = wf, schedule = :bogus)
+end
+
 @testset "prior wiring is variety-invariant" begin
     rows = train_rows(3, 57)   # pi_operational = 3/60, regardless of variety
     for v in (:narrow, :wide)
