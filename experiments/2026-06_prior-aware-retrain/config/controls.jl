@@ -19,7 +19,9 @@ const CONTROLS = (
     input_range = :unit,
 
     # Optimiser: plain Adam, no weight decay (deployed). Peak LR is the deployed
-    # 4e-4 — the one free scalar, anchored rather than re-tuned.
+    # 4e-4 — the one free scalar, anchored rather than re-tuned. Held at 4e-4
+    # under the batch-32 reduction: Adam is far less batch-sensitive than SGD, and
+    # the convergence probe is where any LR instability would show (D27).
     optimiser    = :adam,
     weight_decay = 0.0,
     peak_lr      = 4e-4,
@@ -30,11 +32,17 @@ const CONTROLS = (
     lr_schedule = :cosine_warmup,
     warmup_frac = 0.05,
 
-    # Batch 128, fixed 1:1 pos:neg composition in every cell so BatchNorm sees
-    # the same per-batch class mix regardless of pool size (D26). No gradient
-    # accumulation — the tile is small on the L4 (the draft's micro-batch 64 is
-    # a draft detail, absent from the code).
-    batch_size        = 128,
+    # Batch 32, fixed 1:1 pos:neg composition in every cell so BatchNorm sees the
+    # same per-batch class mix and size across all four cells (D26's comparability
+    # requirement, which holds at any uniform size). The deployed config's 128
+    # OOMs on the L4 — a single backward holds ~22 GiB of cuDNN convolution
+    # workspace (not activations: the ~34k-param net's activations are ≈2 GiB at
+    # 128), over the 23 GiB card. Measured: 64 → 20.6 GiB (89%, too tight once the
+    # batch-256 dev-scoring forward is resident), 32 → 15.2 GiB (66%), 16 → 9.2 GiB.
+    # 128 was an inherited config value, not a cross-cell control, so the drop is
+    # sound (D27). No gradient accumulation — it would split BatchNorm across
+    # micro-batches, defeating the fixed-composition control.
+    batch_size        = 32,
     batch_composition = (1, 1),
 
     # The effective training prior is realised only by a class-weighted loss,
@@ -50,8 +58,9 @@ const CONTROLS = (
 
     # One fixed step budget, equal across all 20 runs, set by the S6 convergence
     # probe (large enough that the wide cells both plateau and traverse their
-    # 81k-negative pool). Unset here on purpose — the probe fills it, and
-    # assert_runnable refuses to let a run consume a nothing.
+    # 81k-negative pool; at batch 32 a wide-pool epoch is ~5,069 steps). Unset here
+    # on purpose — the probe fills it, and assert_runnable refuses to let a run
+    # consume a nothing.
     total_steps = nothing,
 
     # Scoring at the operational prior (D05), never balanced.
