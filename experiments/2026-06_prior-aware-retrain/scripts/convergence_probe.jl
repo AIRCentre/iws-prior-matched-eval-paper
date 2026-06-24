@@ -9,11 +9,11 @@
 # convergence at a fixed LR rather than the LR annealing to ~0 (which would confound
 # the read; a mid-cosine point also would not match a real cosine run of that
 # length). It does NOT set CONTROLS.total_steps: that is a deliberate controls.jl
-# edit, read off this curve under the pre-registered rule — the step S by which every
-# cell's dev AUC has reached and held within 0.005 of its probe maximum; total_steps
-# = S plus one wide-pool epoch of margin, never below the one-epoch traversal floor
-# (5,069 steps at batch 32). The production runs then use cosine-over-total_steps
-# (the train.jl default), fine-tuning into the optimum. Recorded as a decision (D28).
+# edit, read off this curve under the pre-registered rule (D29) — the step S by which a
+# trailing-mean-smoothed dev AUC holds within 0.01 of its smoothed max for 3 consecutive
+# evals; total_steps = S plus one wide-pool epoch of margin, never below the one-epoch
+# traversal floor (5,069 steps at batch 32). The production runs then use
+# cosine-over-total_steps (the train.jl default), fine-tuning into the optimum.
 #
 #   julia --project=<harness> convergence_probe.jl [--steps N] [--eval-every K] [--out CSV]
 #
