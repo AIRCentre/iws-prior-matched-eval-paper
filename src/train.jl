@@ -84,10 +84,14 @@ end
 # Train one cell. peak and warmup_frac are required (no CONTROLS dependency in
 # src/), so the test passes literals and the probe/driver pass CONTROLS values.
 # device is injectable: the box has a GPU, so the CPU gating test must pass
-# cpu_device() explicitly or it would grab the card.
+# cpu_device() explicitly or it would grab the card. eval_hook/eval_every are an
+# optional probe instrument: when set, eval_hook(step, model, ps, st) is called on
+# cadence; the production runs leave them off (defaults nothing/0) and the loop is
+# byte-for-byte the same as before.
 function train_cell(rows, store, arm, seed; total_steps, out_dir, peak, warmup_frac,
                     device = gpu_device(), batch_size = 128,
-                    log_every = 50, ckpt_every = 0)
+                    log_every = 50, ckpt_every = 0,
+                    eval_hook = nothing, eval_every = 0)
     total_steps > 0 || error("total_steps must be positive")
     mkpath(out_dir)
 
@@ -142,6 +146,10 @@ function train_cell(rows, store, arm, seed; total_steps, out_dir, peak, warmup_f
         if ckpt_every > 0 && step % ckpt_every == 0
             _write_checkpoint(joinpath(out_dir, "ckpt_step$(step).jld2"),
                               model, tstate, recent, total_steps)
+        end
+        if eval_hook !== nothing && eval_every > 0 &&
+           (step % eval_every == 0 || step == total_steps)
+            eval_hook(step, model, tstate.parameters, tstate.states)
         end
     end
 
