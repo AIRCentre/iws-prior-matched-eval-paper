@@ -23,7 +23,7 @@
 #
 # Reads the tile store + manifest only; GPU by default.
 
-using Printf, Dates
+using Printf, Dates, JLD2
 
 const HERE = @__DIR__
 const ROOT = normpath(joinpath(HERE, "..", "..", ".."))
@@ -117,13 +117,22 @@ function main()
         out_dir = joinpath(runs_dir, "$(cell)_seed$(seed)")
         t0 = time()
         @info "run start" cell seed
-        res = train_cell(rows, store, ARMS[cell], seed;
-                         total_steps = CONTROLS.total_steps, out_dir = out_dir,
-                         peak = Float32(CONTROLS.peak_lr),
-                         warmup_frac = Float32(CONTROLS.warmup_frac),
-                         batch_size = CONTROLS.batch_size, log_every = 200)
-        bundle = evaluate_model(res.model, res.ps, res.st, rows, store, :dev;
-                                batch_size = 256)
+        train_cell(rows, store, ARMS[cell], seed;
+                   total_steps = CONTROLS.total_steps, out_dir = out_dir,
+                   peak = Float32(CONTROLS.peak_lr),
+                   warmup_frac = Float32(CONTROLS.warmup_frac),
+                   batch_size = CONTROLS.batch_size, log_every = 200)
+        # train_cell's final checkpoint write moves ps/st to CPU, freeing the GPU
+        # arrays; eval'ing the live training state then trips a freed-reference
+        # error in BatchNorm. Eval from the freshly written checkpoint instead —
+        # fresh GPU arrays, and the durable model.jld2 lands before the metrics row.
+        GC.gc()
+        CUDA.reclaim()
+        dev = gpu_device()
+        ck = jldopen(joinpath(out_dir, "model.jld2"), "r")
+        model = ck["model"]; ps = ck["ps"] |> dev; st = ck["st"] |> dev
+        close(ck)
+        bundle = evaluate_model(model, ps, st, rows, store, :dev; batch_size = 256)
         write_run_record(out_dir, bundle,
                          (cell = cell, seed = seed, total_steps = CONTROLS.total_steps,
                           harness_sha = harness_sha, manifest_pin = MANIFEST_PIN))
