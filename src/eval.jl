@@ -5,8 +5,8 @@
 # roc_auc, average_precision, precision_at_recall — already live in metrics.jl,
 # and the test sets are composed at the operational prior by construction (D05/D22),
 # so nothing here reweights. The convergence probe scores :dev through this to find
-# the plateau; the full eval (NVML inference energy, the lockbox-once headline, the
-# three-number reporting axis) builds on the same primitive later.
+# the plateau; the full eval (the lockbox-once headline, the three-number reporting
+# axis) builds on the same primitive later.
 #
 # Like data.jl piece 2, this references gather_batch at runtime rather than at parse
 # time, so it carries no include of its own — the consumer includes

@@ -89,7 +89,7 @@ minibatch sampler over a per-cell negative pool, and a class-weighted BCE realis
 configured effective prior; training loop on the pinned controls (Adam/no-wd,
 cosine+warmup, fixed step budget); evaluation at the operational prior; ROC-AUC;
 precision@recall-0.80; post-hoc prior calibration for Arm B. Measurement built in (timing,
-row counts, throughput, energy). Gating tests before any run is trusted (technical rule 8):
+row counts, throughput). Gating tests before any run is trusted (technical rule 8):
 the preprocessing chain; the prior-scoring; the calibration; **the weighted loss actually
 realises the configured effective prior per cell** (a miswired class weight silently
 confounds the factorial); and **the wide cells traverse their full negative pool** within

@@ -214,8 +214,9 @@ per-hotspot macro view (even-handed, the weak-spot detector). Report both.
 ## Instrumentation and attribution
 
 Scored on the frozen test set at the operational prior. The headline metrics are
-precision, recall, and F1 at recall >= 0.80; energy is tracked alongside (a GOALS
-metric). Measurement is built into the scripts — timing, row counts, batch throughput —
+precision, recall, and F1 at recall >= 0.80. Energy is not an experiment metric — it is an operational
+property of the deployed service, with no bearing on training or the factorial, and
+is not measured here (D30). Measurement is built into the scripts — timing, row counts, batch throughput —
 never noted by hand (technical rule 7).
 
 With the full factorial (D26) the levers are separated by construction rather than
