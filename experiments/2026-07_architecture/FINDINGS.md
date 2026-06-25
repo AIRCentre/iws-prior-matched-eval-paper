@@ -39,6 +39,15 @@ the FP set, not one seed's gallery. The FN sets are computed too and feed the
 recall-floor / permanent-miss question (D35). Numbers and figures in
 `results/phase0_summary.{md,json}`, `results/figures/phase0_*`.
 
+## Data integrity (dataset-wide)
+
+The A2 spot-check expanded into a dataset-wide integrity audit (one site's repeats looked
+uncannily alike). No byte-identical duplicates anywhere in the bucket; ~80% of dev and
+lockbox scenes co-locate with a train scene (the designed interpolation split), but
+same-site cross-split structural similarity sits at the different-site null (median ~0.05,
+0/400 sampled pairs near-duplicate) — so the splits do not leak, and the dev/lockbox reads
+measure generalisation, not site recognition. Method and verdict: `results/integrity.md`.
+
 ## A3 — Harness generalisation
 
 (pending)
