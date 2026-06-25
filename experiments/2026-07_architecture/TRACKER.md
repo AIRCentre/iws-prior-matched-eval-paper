@@ -4,7 +4,7 @@ Stages in execution order. Status: `planned` / `active` / `done`. The gate is A2
 A3 onward only matter if Phase 0 confirms the iteration needs a new network.
 Design and rationale: `PLAN.md`, decisions.md D34.
 
-## A1 — Scaffold + power check · active
+## A1 — Scaffold + power check · done
 
 Folder, this tracker, `PLAN.md`, `FINDINGS.md`; the power check as the first committed
 artefact (`scripts/power_check.jl` → `results/power_check.md`), fixing the promotion
@@ -12,11 +12,11 @@ margin off iteration-1's committed contrasts. Stdlib only, no analysis env.
 **Done when:** the tree is committed and `power_check.md` carries the resolvable gap
 (~0.02) and the margin.
 
-## A2 — Phase 0 re-read (the gate) · planned
+## A2 — Phase 0 re-read (the gate) · done
 
 Set-level re-derivation of the iteration-1 conclusions from the twenty
 `scores_dev.csv`: error sets per (cell, seed), the cross-cell irreducible core, the
-variety-attributable set, the ratio-pair monotone check, seed-stability, and the
+variety-attributable set, the ratio-pair effect check, seed-stability, and the
 small integrity tile spot-check. Needs the analysis env (declared and resolved here,
 not in A1). **Done when:** a Phase-0 findings note + figures land and the gate verdict
 is recorded — D survives as anchor / reopens, architecture confirmed / lesson is
@@ -38,8 +38,9 @@ appendix is committed before any candidate runs.
 ## A5 — Run the ladder · planned
 
 Webtop GPU, same apparatus, dev-only, five seeds per rung, seed-paired against the
-anchor. **Done when:** per-rung dev metrics committed and compared under the decision
-rule.
+anchor. Each rung's precision is reported across the recall-floor band
+{0.70, 0.75, 0.80, 0.85} (D35), not only at 0.80. **Done when:** per-rung dev metrics
+(with the band) committed and compared under the decision rule.
 
 ## A6 — Decouple any bundled winner · planned
 
@@ -54,5 +55,7 @@ when:** the one lockbox read is recorded.
 ## A8 — Report + promote · planned
 
 Three-number axis (D07) on the promoted model; integration into
-`ml_trainer`/`ml_classifier` with the contract smoke test. **Done when:** the model is
-promoted and the reporting axis filled.
+`ml_trainer`/`ml_classifier` with the contract smoke test. The operational operating
+point is chosen here from the recall-floor band and the then-current cross-architecture
+FN core (D35), separate from the fixed ranking floor. **Done when:** the model is
+promoted, the operating point chosen, and the reporting axis filled.

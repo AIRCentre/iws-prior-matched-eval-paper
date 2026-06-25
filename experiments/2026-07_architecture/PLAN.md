@@ -58,9 +58,12 @@ the contrasts cannot make:
 - **The variety-attributable set.** Narrow-cell false positives that the wide cells
   stop firing on. If the variety lever is real it should be a nameable class of
   look-alike, not an abstract delta.
-- **The monotone story, checked.** The ratio pairs (A↔E narrow, D↔C wide) should
-  misrank the *same* images, with only the scores shifted — the image-level signature
-  of an inert, monotone prior effect (H1 refuted).
+- **The ratio effect, checked at image level.** The ratio pairs (A↔E narrow, D↔C
+  wide) test whether the prior's precision-neutrality (H1 refuted) comes from
+  rank-preservation or from reordering. The clean monotone invariance belongs to Arm B
+  (post-hoc calibration, D33), excluded from this look; the *training* ratio may instead
+  reorder the negatives while still landing precision-neutral at the operating point. The
+  FP-set overlap and a score-shift scatter on shared scenes show which.
 - **Seed-stability.** Jaccard overlap of each error set across the five seeds within a
   cell. If the errors wander with the seed, the attribution is shakier than the
   contrasts implied, and the D-baseline choice reopens.
@@ -93,6 +96,12 @@ secondary axis (parameters, latency, simplicity). The absolute operational-preci
 on the eventual headline model (≈ ±0.023 from the finite dev-negative count) governs
 *reporting* the number, not *ranking* the models.
 
+The 0.80 floor is the fixed *ranking* bar — held constant across all candidates and not
+re-tuned mid-study, since it is wired into the frozen split's CI sizing (D23/D24). A5
+additionally reports each candidate's precision across a recall-floor band
+{0.70, 0.75, 0.80, 0.85}, read off the same dev scores, so the floor is a reported axis
+rather than a single point (D35).
+
 ## The ladder
 
 Architecture is the sole independent variable: data pinned at D, the apparatus
@@ -120,9 +129,12 @@ retired the old-corpus comparison (iws-4).
 ## Promotion and reporting
 
 The single lockbox read (D32) lands on the strongest model. Reporting is the
-three-number axis (D07) on the promoted model. Promotion into the platform is a real
-integration job — the verbatim `ml_trainer`/`ml_classifier` model definitions and the
-contract smoke test all change — not the clean drop-in the deployed net was.
+three-number axis (D07) on the promoted model. The *operational* operating point —
+distinct from the ranking bar — is chosen here, at promotion, from the recall-floor band
+and the then-current cross-architecture FN core, as a deliberate deployment choice rather
+than an inherited constant (D35). Promotion into the platform is a real integration job —
+the verbatim `ml_trainer`/`ml_classifier` model definitions and the contract smoke test
+all change — not the clean drop-in the deployed net was.
 
 ## Adversarial critique (the close gate)
 

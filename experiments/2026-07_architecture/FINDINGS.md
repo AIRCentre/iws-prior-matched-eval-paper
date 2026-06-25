@@ -6,11 +6,38 @@ D34.
 
 ## A1 — Power check
 
-(pending — `results/power_check.md`)
+The frozen dev split is comparison-paired, so the limiting noise is training
+stochasticity, not the finite-dev draw; the resolvable inter-architecture gap is ~2-3
+precision points (promotion margin ~0.02), against a >=7-point climb to the bar — the
+ladder is adequately powered. `results/power_check.md`.
 
 ## A2 — Phase 0 re-read
 
-(pending)
+**Gate verdict: architecture confirmed; cell D holds as the anchor.** Integrity first —
+all twenty runs reproduce metrics.csv's confusion exactly (zero wobble), so scores,
+labels, ids and thresholds are correctly aligned; the tile spot-check is now a formality
+rather than a real risk.
+
+The irreducible cross-cell core (FP wrong in every cell at every seed) is small against
+D's FP burden — most of D's false positives are non-universal, i.e. already separable by
+some run. Driving them toward the core takes precision@recall-0.80 from D's ~0.83 toward
+the low-0.94s: real headroom past the 0.90 bar, and the core itself is a target a stronger
+extractor could break into. Because the negatives are unanimous expert calls (D17), the
+core is a feature-extractor limit, not label noise — a directly architectural finding,
+not a data-or-protocol redirect.
+
+Variety confirms at image level: narrow->wide fixes a sizeable, nameable FP population
+(A\D, E\C), the look-alike class to design against in A4. The ratio lever, by contrast,
+**reorders** the negatives (FP-set overlap ~0.5 across a ratio pair, not ~1.0) yet stays
+precision-neutral at the operating point — consistent with S9's AUC drop on the ratio
+contrast, and a correction to the earlier 'monotone shift' framing (the clean monotone
+invariance is Arm B's calibration, D33, kept out of this look).
+
+Caveat for A4: FP *counts* are seed-stable but FP *identity* is only moderately so
+(Jaccard D/C ~0.55, A/E ~0.40), so the look-alike target is the seed-stable portion of
+the FP set, not one seed's gallery. The FN sets are computed too and feed the
+recall-floor / permanent-miss question (D35). Numbers and figures in
+`results/phase0_summary.{md,json}`, `results/figures/phase0_*`.
 
 ## A3 — Harness generalisation
 
