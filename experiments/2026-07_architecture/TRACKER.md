@@ -1,0 +1,58 @@
+# Iteration-2 tracker — architecture lever
+
+Stages in execution order. Status: `planned` / `active` / `done`. The gate is A2 —
+A3 onward only matter if Phase 0 confirms the iteration needs a new network.
+Design and rationale: `PLAN.md`, decisions.md D34.
+
+## A1 — Scaffold + power check · active
+
+Folder, this tracker, `PLAN.md`, `FINDINGS.md`; the power check as the first committed
+artefact (`scripts/power_check.jl` → `results/power_check.md`), fixing the promotion
+margin off iteration-1's committed contrasts. Stdlib only, no analysis env.
+**Done when:** the tree is committed and `power_check.md` carries the resolvable gap
+(~0.02) and the margin.
+
+## A2 — Phase 0 re-read (the gate) · planned
+
+Set-level re-derivation of the iteration-1 conclusions from the twenty
+`scores_dev.csv`: error sets per (cell, seed), the cross-cell irreducible core, the
+variety-attributable set, the ratio-pair monotone check, seed-stability, and the
+small integrity tile spot-check. Needs the analysis env (declared and resolved here,
+not in A1). **Done when:** a Phase-0 findings note + figures land and the gate verdict
+is recorded — D survives as anchor / reopens, architecture confirmed / lesson is
+data-or-protocol.
+
+## A3 — Generalise the harness · planned
+
+`train_cell(…; model_fn = SAR_CNN)` accepts a model constructor; default stays
+`SAR_CNN` so iteration-1 reproduces byte-for-byte. Extend `test_train.jl`: a second
+tiny architecture trains a few steps, the SAR_CNN path stays identical. Lab GitHub
+issue, `Closes #N`. **Done when:** tests green and the anchor run is unchanged.
+
+## A4 — Pre-register the ladder · planned
+
+The concrete rungs, fixed and dated as an appendix to `PLAN.md`, informed by A2.
+Anchor + the framework rungs that the error analysis motivates. **Done when:** the
+appendix is committed before any candidate runs.
+
+## A5 — Run the ladder · planned
+
+Webtop GPU, same apparatus, dev-only, five seeds per rung, seed-paired against the
+anchor. **Done when:** per-rung dev metrics committed and compared under the decision
+rule.
+
+## A6 — Decouple any bundled winner · planned
+
+Architecture-only vs recipe-only variants for a bundled winner (e.g. the draft net),
+to credit the mechanism. **Done when:** the winning effect is attributed.
+
+## A7 — Lockbox read · planned
+
+Single touch (D32) on the strongest model. Gated on iws-10 for reporting. **Done
+when:** the one lockbox read is recorded.
+
+## A8 — Report + promote · planned
+
+Three-number axis (D07) on the promoted model; integration into
+`ml_trainer`/`ml_classifier` with the contract smoke test. **Done when:** the model is
+promoted and the reporting axis filled.
