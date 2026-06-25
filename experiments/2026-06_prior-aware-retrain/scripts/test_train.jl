@@ -100,3 +100,37 @@ end
     θ2, _ = Optimisers.destructure(r2.ps)
     @test θ1 == θ2
 end
+
+# --- A3: the model_fn injection path -----------------------------------------
+# A throwaway architecture, deliberately not SAR_CNN and not a real candidate (those
+# are pre-registered in A4). One strided conv, the shared global average, a sigmoid
+# head: 256x256x1 -> (1, N), the only output contract train_cell needs.
+tiny_net() = Chain(Conv((7, 7), 1 => 4, relu; stride = (4, 4), pad = 3),
+                   AggBlock(),
+                   Dense(4 => 1, sigmoid))
+
+@testset "model_fn defaults to SAR_CNN" begin
+    store = tiny_store(4, 4); rows = train_rows(4, 4)
+    r = train_cell(rows, store, (variety = :wide, ratio = :balanced), 11;
+                   total_steps = 1, out_dir = mktempdir(), peak = 1f-3, warmup_frac = 0.1,
+                   device = cpu_device(), batch_size = 8, log_every = 100)
+    @test r.model isa SAR_CNN
+end
+
+@testset "model_fn injects a non-SAR_CNN architecture" begin
+    # contract check first - the candidate maps a 256x256x1 batch to (1, N) in [0,1]
+    m = tiny_net()
+    ps, st = Lux.setup(StableRNG(11), m)
+    yhat, _ = m(zeros(Float32, 256, 256, 1, 2), ps, st)
+    @test size(yhat) == (1, 2)
+    @test all(0f0 .<= yhat .<= 1f0)
+
+    store = tiny_store(8, 8); rows = train_rows(8, 8); out = mktempdir()
+    r = train_cell(rows, store, (variety = :wide, ratio = :balanced), 11;
+                   total_steps = 60, out_dir = out, peak = 1f-2, warmup_frac = 0.1,
+                   device = cpu_device(), batch_size = 8, log_every = 100,
+                   model_fn = tiny_net)
+    @test !(r.model isa SAR_CNN)
+    @test r.summary.final_loss < 0.6f0            # the injected net learns it too
+    @test isfile(joinpath(out, "model.jld2"))     # generic serialize round-trips a non-SAR_CNN model
+end

@@ -88,13 +88,16 @@ end
 
 # Train one cell. peak and warmup_frac are required (no CONTROLS dependency in
 # src/), so the test passes literals and the probe/driver pass CONTROLS values.
+# model_fn is the architecture constructor (zero-arg, returns a Lux layer); it
+# defaults to SAR_CNN so the iteration-1 anchor reproduces unchanged, and lets
+# iteration-2 try a candidate net down the identical path (A3).
 # device is injectable: the box has a GPU, so the CPU gating test must pass
 # cpu_device() explicitly or it would grab the card. eval_hook/eval_every are an
 # optional probe instrument: when set, eval_hook(step, model, ps, st) is called on
 # cadence; the production runs leave them off (defaults nothing/0) and the loop is
 # byte-for-byte the same as before.
 function train_cell(rows, store, arm, seed; total_steps, out_dir, peak, warmup_frac,
-                    schedule = :cosine_warmup,
+                    schedule = :cosine_warmup, model_fn = SAR_CNN,
                     device = gpu_device(), batch_size = 128,
                     log_every = 50, ckpt_every = 0,
                     eval_hook = nothing, eval_every = 0)
@@ -109,7 +112,7 @@ function train_cell(rows, store, arm, seed; total_steps, out_dir, peak, warmup_f
     (w_pos, w_neg), eff_prior = cell_weights(arm, rows)
     sampler = BalancedSampler(pools.positives, pools.negatives, seed; batch_size = batch_size)
 
-    model = SAR_CNN()
+    model = model_fn()
     ps, st = Lux.setup(StableRNG(seed), model)   # same init across cells at a seed; data is the only mover
     ps = ps |> device
     st = st |> device
