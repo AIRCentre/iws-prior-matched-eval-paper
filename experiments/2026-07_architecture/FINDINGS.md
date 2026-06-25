@@ -65,6 +65,25 @@ contract check (256x256x1 -> (1, N) in [0,1]), and round-trips through the gener
 serialize. Candidate architectures live in `models/` and are pre-registered in A4 —
 none run here. Harness tests green; commit 3d33e79, closes #1.
 
+## FP-core geography (A4 input)
+
+The cross-seed irreducible FP core is 40 dev negatives — false-positive in every
+cell at every seed at recall 0.80 — the permanent-confuser population, small against
+a single D run's ~140 FP (consistent with A2). Mapped against the dev-negative base
+it is *not* polar-concentrated: its |lat| > 60° fraction matches the base (0.075 vs
+0.07; Monte-Carlo null p ≈ 0.53), settling the confuser note's single-seed suspicion
+at the cross-seed level — the core is not a polar phenomenon. It *is* strongly
+clustered: mean nearest-neighbour 638 km against a 1398 km negative-draw null (0/2000
+draws as tight), so the permanent confusers recur at specific sites, globally
+distributed rather than at the poles. The three 152.84°E Antarctic confuser scenes
+are all in the core — genuine permanent confusers — but they are 3 of 40 and not
+representative of its geography. For A4 this widens the target: the discrimination
+class is the recurring banded geophysical look-alike wherever it appears, not a
+high-latitude sea-ice special case. The same null shares one coherent draw for both
+tests; base is the dev negatives, not equal area, so WV sampling skew is not read as
+a model effect. Numbers/figures: `results/fp_core_geography.{md,json}`,
+`results/figures/fp_core_*`.
+
 ## A4 — Ladder pre-registration
 
 (pending)

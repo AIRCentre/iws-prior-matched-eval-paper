@@ -47,7 +47,7 @@ a handful of recurring locations against the ~130 false positives a single D run
 They recur, which makes them visible and nameable. How representative they are of the
 broader core is not settled here: a single-seed look suggested the core is not predominantly
 polar, but that is preliminary, and the cross-seed FP-geography map (the next A4 input) is
-what will characterise the core proper. The value of this finding for A4 is the named target: a
+what will characterise the core proper. Now done (`results/fp_core_geography.md`): the cross-seed core is 40 scenes, not polar (null p ≈ 0.53) but strongly clustered, and these three sites — though in the core — are a minor, non-representative part of it. The value of this finding for A4 is the named target: a
 discriminator that has to separate true ISW packets from co-located, visually similar
 banded surface signatures — explicitly including the high-latitude class shown here.
 
