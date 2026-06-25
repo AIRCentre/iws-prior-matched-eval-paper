@@ -48,6 +48,11 @@ same-site cross-split structural similarity sits at the different-site null (med
 0/400 sampled pairs near-duplicate) — so the splits do not leak, and the dev/lockbox reads
 measure generalisation, not site recognition. Method and verdict: `results/integrity.md`.
 
+The error-analysis spin-off — the recurring banded geophysical look-alikes the extractor
+mistakes for ISW packets, with a demonstrated persistent firing confuser at one Antarctic
+site — is written up separately as the named A4 target: `results/confuser_sites.md` (evidence
+PDF `results/confuser_sites.pdf`).
+
 ## A3 — Harness generalisation
 
 (pending)
