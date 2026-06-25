@@ -104,13 +104,27 @@ nested subset, wide = full pool); ratio is the loss-weighted effective prior on 
 (D25). Per-run scores + metrics (ROC-AUC, average precision, precision@recall-0.80 at
 the operational prior) → `results/` artefacts.
 
-## S8 — Arm B calibrated overlay · todo · depends S9
+## S8 — Arm B calibrated overlay · done · depends S9
+Done 2026-06-25. Saerens closed-form prior correction over the balanced cells' dev scores —
+Arm A (baseline) and Arm D (winner, for the D07 honest leg) — from the effective training
+prior to the operational prior, no retrain. Primitive `src/calibrate.jl` gated by
+`scripts/test_calibrate.jl`; driver `scripts/arm_b_calibration.jl`; artefacts
+`results/arm_b_calibration.csv`, `arm_b_summary.md`, `arm_b_priors.json`,
+`figures/arm_b_reliability.{pdf,png}`. The monotone invariance — precision@recall-0.80, AUC and
+the operating-point confusion unchanged — is asserted per seed, discharging the decision rule's
+beats-Arm-B clause by computation (D31); the correction makes the probabilities honest and the
+EM-recovered prior corroborates the operational prior. Original task below.
 Saerens post-hoc prior correction over Arm A's scores; no retrain. Corroborating, not
 load-bearing — it answers the cheap-fix question (what calibrating the old model alone
 would buy), with attribution resting on the factorial contrasts (D26). Metrics →
 `results/` artefact.
 
-## S9 — Attribution + decision rule · in-progress · depends S7
+## S9 — Attribution + decision rule · done · depends S7
+Done 2026-06-25 (attribution artefacts and FINDINGS committed earlier; flipped to done once S8
+supplied the Arm-B cross-check, so the S8-depends-S9 edge is consistent). Branch resolved per
+D31/D32 — H2 (variety) confirmed, H1 (prior) refuted, promote D, lockbox reserved for the
+post-architecture model. Artefacts `results/factorial_*`; reasoning in `FINDINGS.md`. Original
+task below.
 On dev at the operational prior, recall ≥ 0.80: the paired contrasts — variety (D−A,
 C−E) corroborated by the prior-free ROC-AUC delta, ratio (E−A, C−D), interaction
 (A−D−E+C) — read against the five-seed within-cell variance, with Arm B a cross-check

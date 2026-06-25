@@ -59,11 +59,28 @@ established here, not assumed — so the network architecture is the confirmed n
 strongest post-architecture model.
 
 ## Calibration cross-check (S8) — Arm B
-_Pending._ Artefact: `results/…`. Saerens prior-correction over Arm A's scores, no retrain.
-Reframed (D31) from a precision contender — calibration is monotone, so it cannot move
-precision at a recall-pinned operating point — to corroboration of the H1 refutation
-(honest probabilities, operating-point precision unchanged) plus the calibrated leg of the
-D07 axis.
+Artefacts: `results/arm_b_calibration.csv`, `arm_b_summary.md`, `arm_b_priors.json`,
+`figures/arm_b_reliability.{pdf,png}`. Generator: `scripts/arm_b_calibration.jl` (primitive
+`src/calibrate.jl`, gated by `scripts/test_calibrate.jl`). Decision trail: D31, D33.
+
+Saerens closed-form prior correction over the balanced cells' dev scores — Arm A (the
+deployed-recipe baseline) and Arm D (the S9 winner, for the D07 honest-probability leg) —
+from the effective training prior to the operational prior, no retrain. The driver asserts,
+per seed, that precision@recall-0.80, ROC-AUC and the operating-point confusion are identical
+before and after the correction: calibration is monotone, so it cannot move a rank-pinned
+operating point. That is the point, not a disappointment — it discharges the decision rule's
+beats-Arm-B clause by computation rather than the invariance argument alone (D31), and confirms
+S9's reading that the over-firing is a recoverable score-shift, not a curve property.
+
+What the correction moves is the probabilities: the raw balanced-trained scores are
+over-confident on the 5% dev set, and prior-correction lowers ECE/Brier/NLL onto the
+reliability diagonal — cleanly for the better-discriminating Arm D, with a small residual for
+Arm A (non-prior miscalibration the correction does not claim to fix; reported, not hidden).
+The EM-recovered prior, estimated from the scores blind to labels, lands near the operational
+~5% — corroboration that the data agrees with the prior the test set is scored at. The
+coverage caveat stands (PLAN critique #4): dev negatives are verified-pool, not stream. This is
+the calibrated leg of the D07 axis for the dev-only iteration-1 read; the operational and
+lockbox numbers stay deferred to the post-architecture model (D32).
 
 ## Headline lockbox read or null (S10)
 _Pending._ Artefacts: the S7–S9 results and the post-architecture model. Reserved for the
