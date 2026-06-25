@@ -86,7 +86,17 @@ a model effect. Numbers/figures: `results/fp_core_geography.{md,json}`,
 
 ## A4 — Ladder pre-registration
 
-(pending)
+Done. The candidate ladder is frozen in `models/candidates.jl` and pre-registered as the
+dated appendix to `PLAN.md`; none have run. Three constructors plus a deferred conditional,
+all measured against the fixed anchor: width (uniform 2× channels, 131,329 params) the
+capacity probe; dilation (block-2/3 ×2) and reduced first-conv stride both
+parameter-identical to the anchor (34,465), the directed fine-texture / receptive-field
+rungs the FP-core target motivates; a deeper-and-wider escalation pre-registered by spec and
+trigger, constructor deferred until it fires. `scripts/test_models.jl` (harness env, CPU)
+holds the 256×256×1 → (1, N) ∈ [0, 1] forward contract, the two param-neutrality equalities,
+the width inequality (< the draft's 283,329), and a JLD2 round-trip on the one new type
+(DilConvBlock). Measured counts confirm the design: anchor 34,465, width 131,329, both
+directed rungs 34,465.
 
 ## A5 — Ladder results
 

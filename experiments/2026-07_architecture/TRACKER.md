@@ -29,7 +29,7 @@ data-or-protocol.
 tiny architecture trains a few steps, the SAR_CNN path stays identical. Lab GitHub
 issue, `Closes #N`. **Done when:** tests green and the anchor run is unchanged.
 
-## A4 — Pre-register the ladder · planned
+## A4 — Pre-register the ladder · done
 
 The concrete rungs, fixed and dated as an appendix to `PLAN.md`, informed by A2.
 Anchor + the framework rungs that the error analysis motivates. **Done when:** the

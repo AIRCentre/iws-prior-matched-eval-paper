@@ -176,3 +176,53 @@ iteration-1 was built).
 decisions.md D07, D17, D24, D25, D26, D31, D32, **D34**; GOALS.md (objective hierarchy,
 levers/route, definition of done); issues.yaml iws-1, iws-10, iws-11; iteration-1
 `PLAN.md`, `FINDINGS.md`, `results/factorial_*`.
+
+
+## Ladder — pre-registered candidates (2026-06-25)
+
+Fixed after Phase 0 (A2) and the FP-core geography read (A4 input), so the rungs are
+motivated by the error analysis rather than chosen ahead of it. Architecture is the sole
+independent variable: data pinned at cell D, the iteration-1 apparatus otherwise unchanged
+(operational-prior scoring, precision@recall-0.80 with the {0.70, 0.75, 0.80, 0.85} band
+per D35, five StableRNG seeds, dev-only until the lockbox). Every rung is measured against
+the fixed anchor — never rebased on a grown net, which would bundle capacity into the
+directed rungs and rebuild the old-corpus confound (iws-4). Compute is not the binding
+constraint, so the rungs run together rather than being sequenced to save it; ordering is
+for attribution and the bounded-selection discipline (critique #1), not cost.
+
+The target the geography read names is the recurring banded geophysical look-alike as a
+global, spatially clustered class (D37) — the irreducible cross-seed FP core is 40 dev
+negatives, not polar, strongly clustered — so the directed rungs aim at fine-texture and
+receptive-field discrimination, not a high-latitude special case. Constructors live in
+`models/candidates.jl`; the contract test `scripts/test_models.jl` builds each, checks the
+256×256×1 → (1, N) ∈ [0, 1] forward contract, and asserts the param relationships below
+(measured, not estimated — the counts here are the test's output).
+
+- **Anchor** — the deployed 3-block SAR_CNN (`src/model.jl`), 34,465 params. The existing
+  harness path and the fixed comparison point.
+- **Width** (`width_net`) — uniform 2× channels, 1→32→64→128, pooled vector to 128;
+  131,329 params. The capacity probe: does a larger pooled representation alone move
+  precision@recall-0.80? The only param-adding rung, well short of the draft net's 283,329
+  so capacity stays matched to the 4,466-positive budget (critique #3).
+- **Dilation** (`dilated_net`) — block-2 and block-3 dilated ×2 (pad 4 and 2 to hold the
+  feature-map sizing), block-1 unchanged; 34,465 params, identical to the anchor. A wider
+  receptive field at unchanged resolution, so a win is multi-scale context, not capacity.
+- **Stride** (`stride1_net`) — block-1 stride 2→1, preserving the early wave-packet texture
+  the deployed stride-2 7×7 conv discards; 34,465 params, identical to the anchor (the
+  global-average head absorbs the larger feature map). Memory-heavy at train time —
+  gradient-checkpointed at A5 if it will not fit the L4 at batch 32 (the L40 is ops
+  hardware, not the experiment box), with batch held fixed as a control.
+- **Capacity escalation** (conditional; constructor deferred) — a deeper-and-wider net (a
+  fourth block plus the width channels), authored and run only if none of width, dilation
+  or stride beats the anchor by more than the 0.02 dev seed-CI margin. The trigger is
+  pre-registered here; writing the constructor only when it fires keeps a fallback from
+  being dead code while still committing to it in advance, not post hoc.
+
+The draft net (the GMD 4-block ≈283k net scored at the operational prior) is A6, gated on
+iws-10 recovering it, and a single-channel-adapted pretrained backbone stays the last
+resort (EVA02 a stated non-goal) — both named in the framework above, neither part of this
+first pre-registered set.
+
+Promotion only on beating the anchor by more than ≈0.02 across five seeds (the decision
+rule); ties escalate to nine seeds or are decided on a secondary axis. The single lockbox
+read (D32) lands on the strongest model; three-number reporting (D07) on the promoted one.
