@@ -22,7 +22,7 @@ not in A1). **Done when:** a Phase-0 findings note + figures land and the gate v
 is recorded — D survives as anchor / reopens, architecture confirmed / lesson is
 data-or-protocol.
 
-## A3 — Generalise the harness · planned
+## A3 — Generalise the harness · done
 
 `train_cell(…; model_fn = SAR_CNN)` accepts a model constructor; default stays
 `SAR_CNN` so iteration-1 reproduces byte-for-byte. Extend `test_train.jl`: a second

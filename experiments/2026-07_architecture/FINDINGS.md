@@ -55,7 +55,15 @@ PDF `results/confuser_sites.pdf`).
 
 ## A3 — Harness generalisation
 
-(pending)
+Done. `train_cell(...; model_fn = SAR_CNN)` builds the net through the injected
+constructor while the harness keeps seeding it, so the default path is the
+iteration-1 anchor unchanged — the retained CPU-determinism test (same seed,
+identical parameters) is what guards that, rather than a committed golden, which
+would be fragile across machines and Julia versions. A throwaway `tiny_net` proves
+a non-SAR_CNN constructor flows down the identical loop, passes a forward-shape
+contract check (256x256x1 -> (1, N) in [0,1]), and round-trips through the generic
+serialize. Candidate architectures live in `models/` and are pre-registered in A4 —
+none run here. Harness tests green; commit 3d33e79, closes #1.
 
 ## A4 — Ladder pre-registration
 
