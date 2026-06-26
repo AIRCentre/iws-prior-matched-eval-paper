@@ -132,6 +132,10 @@ Numbers, the band table, the seed-paired contrasts and the figure:
 `scripts/compare_ladder.jl` (analysis env, gated by `test_compare_ladder.jl`); per-rung
 runs under `results/runs/{dilated,width,stride1}_seed*`. Lab 7cdaf53.
 
+## A5b — Capacity ladder
+
+(pending)
+
 ## A6 — Winner decoupling
 
 (pending)

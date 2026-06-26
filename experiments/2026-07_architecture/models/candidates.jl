@@ -52,12 +52,19 @@ function (cb::DilConvBlock)(x, ps, st)
     return y, (conv=st_conv, bn=st_bn, pool=st_pool)
 end
 
-function width_net()
-    block1 = ConvBlock((7, 7), 1, 32; stride=(2, 2), pad=3)
-    block2 = ConvBlock((5, 5), 32, 64; stride=(1, 1), pad=2, pool_size=(2, 2))
-    block3 = ConvBlock((3, 3), 64, 128; stride=(1, 1), pad=1, pool_size=(2, 2))
-    return SAR_CNN(block1, block2, block3, AggBlock(), ClassifierBlock(128))
+function width_net(mult::Int=2)
+    block1 = ConvBlock((7, 7), 1, 16mult; stride=(2, 2), pad=3)
+    block2 = ConvBlock((5, 5), 16mult, 32mult; stride=(1, 1), pad=2, pool_size=(2, 2))
+    block3 = ConvBlock((3, 3), 32mult, 64mult; stride=(1, 1), pad=1, pool_size=(2, 2))
+    return SAR_CNN(block1, block2, block3, AggBlock(), ClassifierBlock(64mult))
 end
+
+# Capacity-ladder rungs (A5b, D41): width escalated along the same uniform multiplier
+# the A5 m=2 probe used, m=3 at the draft net's parameter scale (290,657 vs 283,329) and
+# m=4 past it (512,449). They exceed the draft scale on purpose - the stopping rule and
+# the train-dev overfitting read police the 4,466-positive budget, the curve sets the top.
+width3_net() = width_net(3)
+width4_net() = width_net(4)
 
 function stride1_net()
     block1 = ConvBlock((7, 7), 1, 16; stride=(1, 1), pad=3)

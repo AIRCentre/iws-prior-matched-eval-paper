@@ -43,6 +43,16 @@ end
     @info "param counts" anchor = ANCHOR width = w
 end
 
+@testset "capacity rungs: exact counts, monotone, past draft scale" begin
+    w2 = nparams(width_net())
+    w3 = nparams(width3_net())
+    w4 = nparams(width4_net())
+    @test w3 == 290_657             # m=3, just past the draft net (283_329), on the width axis (D41)
+    @test w4 == 512_449             # m=4
+    @test ANCHOR < w2 < w3 < w4
+    @info "capacity ladder params" anchor = ANCHOR m2 = w2 m3 = w3 m4 = w4
+end
+
 @testset "dilated_net serialises and reloads (the new type)" begin
     m = dilated_net()
     ps, st = Lux.setup(StableRNG(11), m)

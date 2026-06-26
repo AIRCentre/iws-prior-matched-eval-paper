@@ -226,3 +226,51 @@ first pre-registered set.
 Promotion only on beating the anchor by more than ≈0.02 across five seeds (the decision
 rule); ties escalate to nine seeds or are decided on a secondary axis. The single lockbox
 read (D32) lands on the strongest model; three-number reporting (D07) on the promoted one.
+
+
+## Capacity ladder — pre-registered (2026-06-26)
+
+Supersedes the framework's "draft net" rung and the 2026-06-25 appendix's "draft net is
+A6, gated on iws-10" line (D41): the GMD draft net is **not** a trained candidate. A5
+found the capacity lever is the width of the global-average-pooled representation (D39),
+so the ladder escalates that one axis — a uniform channel multiplier m on the deployed
+3-block shape (`width_net(mult)`, `models/candidates.jl`), the lever the A5 width rung
+(m=2) probed — not the draft net's 4-block depth, which A5's dilation and stride rungs
+refuted. Architecture is the sole IV: cell-D data, the iteration-1 apparatus unchanged
+(operational-prior scoring, precision@recall-0.80 with the {0.70, 0.75, 0.80, 0.85} band
+per D35, five StableRNG seeds, dev-only until the lockbox). Measured counts
+(`test_models.jl`):
+
+- **width3** (`width3_net`, m=3) — 290,657 params, ≈ the draft net's 283,329, reached on
+  the width axis. The draft net's *parameter scale* is therefore a point on our own
+  recipe-controlled curve; the net itself is reported as a reference prototype (iws-10),
+  annotated on the capacity curve, not trained.
+- **width4** (`width4_net`, m=4) — 512,449 params, deliberately past the draft scale.
+- **width5** (m=5, 796,705) — conditional, constructor deferred until the stopping rule
+  fails to trip at m=4 (the A5 escalation-deferred precedent).
+
+These exceed the draft scale on purpose: going past the budget-safe zone is how the knee
+is *found*. Two pre-registered triggers set the top of the ladder; stop on the first.
+
+1. **Diminishing returns.** Each rung is scored both against the fixed anchor (the A5
+   promotion rule, ~0.02 dev seed-paired CI) and against its **predecessor** rung (the
+   marginal gain). The knee is the first rung whose marginal gain falls inside the
+   seed-paired CI; run exactly one rung past it to confirm the flattening, then stop.
+2. **Overfitting onset.** With 4,466 train positives (critique #3), capacity eventually
+   fits train while dev stalls. Read post-hoc by scoring a pinned train subsample from
+   each saved checkpoint (no training-driver change) — the train–dev gap widening as dev
+   precision@recall-0.80 plateaus.
+
+Promote the best rung clearing the anchor margin; the **capacity curve** (precision band
+vs m, the draft net annotated at its parameter scale) is the lineage deliverable (D40) — a
+demonstrated diminishing-returns claim, not an asserted one. Driver
+`scripts/run_capacity_ladder.jl` (rungs width3/width4, A5's resumable apparatus, eval
+batch 128), gated by `test_run_capacity_ladder.jl`; the marginal-vs-predecessor contrast
+and the train-subsample rescore are added to the consolidation after the runs land.
+Pre-flight: GPU/CUDA re-verified on the box, and a mem-probe per rung at batch 32 — width4
+may not fit the L4, in which case it is gradient-checkpointed at the fixed batch (D38), the
+batch held as a cross-rung control (D27), decided on the probe, not assumed.
+
+The single lockbox read (D32) lands on the strongest model; three-number reporting (D07)
+on the promoted one. The draft net's role is the iws-10 reporting/reference correction; A6's
+decoupling is vacuous for a width winner (architecture-only on the inherited recipe).

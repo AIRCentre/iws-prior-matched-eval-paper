@@ -48,10 +48,27 @@ wrong-sign tie, neither escalated; the conditional deeper-and-wider escalation d
 not fire. width is the promoted architecture. See FINDINGS A5; `results/ladder_*`,
 `results/figures/ladder.{pdf,png}`.
 
-## A6 — Decouple any bundled winner · planned
+## A5b — Capacity ladder (width escalation) · planned
 
-Architecture-only vs recipe-only variants for a bundled winner (e.g. the draft net),
-to credit the mechanism. **Done when:** the winning effect is attributed.
+The width multiplier escalated past the A5 m=2 probe (D41): width3 (m=3, 290,657 params,
+at the draft net's scale), width4 (m=4, 512,449), conditional width5. Architecture the
+sole IV, A5's apparatus and cell-D data unchanged, dev-only, five seeds, seed-paired both
+against the fixed anchor and against the predecessor rung. A two-trigger stopping rule
+(diminishing marginal gain within the ~0.02 dev CI; overfitting onset via a
+checkpoint-rescored train–dev gap) sets the top — the curve and the 4,466-positive budget,
+not a fixed large net. Pre-registered in the PLAN appendix (2026-06-26). Driver
+`run_capacity_ladder.jl` + gating test; mem-probe + GPU re-verify pre-flights, width4
+gradient-checkpointed at fixed batch if it will not fit the L4 (D38/D27). **Done when:**
+per-rung dev metrics with the band committed, the stopping rule resolved, and the promoted
+model named.
+
+## A6 — Decouple any bundled winner · planned (vacuous for width)
+
+Reduced by D41: width is architecture-only on the inherited recipe, so there is nothing to
+decouple. The GMD draft net is no longer a trained candidate, so its architecture-vs-recipe
+decoupling collapses into the iws-10 reporting/reference correction (re-source or strike the
+draft-sourced cell-(1) metric, caption Table 1 / §4.3 as a reference prototype). **Done
+when:** iws-10's reporting correction is recorded; no training work remains here.
 
 ## A7 — Lockbox read · planned
 
