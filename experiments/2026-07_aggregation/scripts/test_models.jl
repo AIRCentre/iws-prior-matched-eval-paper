@@ -8,7 +8,7 @@
 #   julia --project=experiments/2026-06_prior-aware-retrain/harness \
 #         experiments/2026-07_aggregation/scripts/test_models.jl
 
-using Test, Lux, LuxCore, NNlib, StableRNGs, Optimisers, JLD2
+using Test, Lux, LuxCore, NNlib, StableRNGs, Optimisers, JLD2, Zygote, LuxCUDA, CUDA
 
 const SRC = normpath(joinpath(@__DIR__, "..", "..", "..", "src"))
 const MODELS = normpath(joinpath(@__DIR__, "..", "models"))
@@ -64,5 +64,26 @@ end
         theta2, _ = Optimisers.destructure(loaded["ps"])
         @test theta1 == theta2
         rm(path; force = true)
+    end
+end
+
+@testset "gem + warm-up on GPU (guards the scalar-index path, exercises the find warm-up)" begin
+    if !CUDA.functional()
+        @info "no functional GPU - skipping GPU backward / warm-up checks"
+    else
+        dev = gpu_device()
+        @test warm_backbone_finds(dev, 32) === nothing
+        # GeMBlock read its exponent as ps.p[1] - a disallowed scalar getindex on a CuArray
+        # in the Zygote reverse. The broadcast fix must yield finite gradients on GPU.
+        m = gem_net()
+        ps, st = Lux.setup(StableRNG(11), m)
+        ps = ps |> dev
+        st = st |> dev
+        x = rand(Float32, 256, 256, 1, 2) |> dev
+        y = reshape(Float32[1, 0], 1, 2) |> dev
+        gemloss(p) = sum(abs2, first(m(x, p, st)) .- y)
+        g = only(Zygote.gradient(gemloss, ps))
+        @test g !== nothing
+        @test all(isfinite, Optimisers.destructure(g)[1])
     end
 end

@@ -25,7 +25,7 @@
 # GeMBlock/AttnPool/AttnPool2 are new Lux layers, so test_models.jl asserts the forward
 # contract, the near-neutral param counts, and a JLD2 round-trip on each.
 
-using Lux, LuxCore, NNlib, Random
+using Lux, LuxCore, NNlib, Random, Optimisers, Zygote
 using Statistics: mean
 
 # --- aggregation heads --------------------------------------------------------
@@ -43,9 +43,10 @@ LuxCore.initialparameters(::Random.AbstractRNG, g::GeMBlock) = (p = [g.init_p],)
 LuxCore.initialstates(::Random.AbstractRNG, ::GeMBlock) = NamedTuple()
 
 function (g::GeMBlock)(x, ps, st)
-    p = ps.p[1]
+    # broadcast the length-1 exponent rather than reading ps.p[1]: a scalar getindex on a
+    # CuArray is a disallowed scalar index in the Zygote reverse. Same value, GPU-safe.
     xc = max.(x, g.eps)
-    y = mean(xc .^ p, dims = (1, 2)) .^ (1.0f0 / p)
+    y = mean(xc .^ ps.p, dims = (1, 2)) .^ (1.0f0 ./ ps.p)
     y = reshape(y, size(y, 3), size(y, 4))
     return y, st
 end
@@ -93,6 +94,35 @@ function _width2_blocks()
     b2 = ConvBlock((5, 5), 32, 64; stride = (1, 1), pad = 2, pool_size = (2, 2))
     b3 = ConvBlock((3, 3), 64, 128; stride = (1, 1), pad = 1, pool_size = (2, 2))
     return b1, b2, b3
+end
+
+# Warm the cuDNN conv-backward-data algorithm-find cache for the frozen m=2 backbone
+# shapes. The find (cudnnFindConvolutionBackwardDataAlgorithmEx) benchmarks every backward
+# algorithm once per conv shape behind a large transient workspace, caches the winner, and
+# frees; in the aggregation heads it fires on the first real backward when model and
+# optimiser state are already resident, and the transient OOMs the L4 even though the
+# steady-state footprint fits (mem_probe_heads_warm.jl). Run here through the bare backbone
+# on a near-empty card, it caches the same shape-keyed, workspace-minimal winners the real
+# run would pick, so the first real backward skips the find. Throwaway: random input, sum
+# loss, weights discarded - it moves only WHEN the find runs, never what it picks. The
+# find keys on the gradient descriptor (batch included), so batch must match training; the
+# caller reclaims afterwards (run_head_ladder.jl).
+function warm_backbone_finds(dev, batch::Int)
+    chain = Chain(_width2_blocks()...)
+    ps, st = Lux.setup(Random.default_rng(), chain)
+    ps = ps |> dev
+    st = st |> dev
+    tstate = Lux.Training.TrainState(chain, ps, st, Optimisers.Adam(1.0f-4))
+    _sumloss(m, p, s, (xb, _)) = begin
+        ŷ, s2 = m(xb, p, s)
+        return sum(ŷ), s2, (;)
+    end
+    xb = rand(Float32, 256, 256, 1, batch) |> dev
+    yb = zeros(Float32, batch) |> dev
+    for _ in 1:3
+        _, _, _, tstate = Lux.Training.single_train_step!(AutoZygote(), _sumloss, (xb, yb), tstate)
+    end
+    return nothing
 end
 
 function gem_net()
