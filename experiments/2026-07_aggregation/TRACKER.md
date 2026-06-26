@@ -4,7 +4,7 @@ Stages in execution order. Status: `planned` / `active` / `done`. Design and
 rationale: `PLAN.md`, decisions.md D42. The baseline is the iteration-2 promoted
 width net (m=2); its per-seed dev scores are reused, not re-run.
 
-## AH1 — Scaffold + pre-registration · active
+## AH1 — Scaffold + pre-registration · done
 
 This dir, `PLAN.md` (design + the adversarial critique as the close gate),
 `TRACKER.md`, `FINDINGS.md`; the three head constructors in `models/candidates.jl`
@@ -13,6 +13,11 @@ This dir, `PLAN.md` (design + the adversarial critique as the close gate),
 the comparison, as iteration-2 deferred it to A2). **Done when:** the tree is committed,
 the adversarial critique is in `PLAN.md`, and `test_models.jl` is green with the measured
 param counts frozen.
+
+**Done 2026-06-26 (lab ed50904).** Tree committed; the adversarial critique is in
+`PLAN.md`; `test_models.jl` green — forward contract, near-neutrality, frozen exact
+counts (131,330 / 131,458 / 135,490), and a JLD2 round-trip per head type (GeMBlock,
+AttnPool, AttnPool2).
 
 ## AH2 — Run the head ladder · planned
 

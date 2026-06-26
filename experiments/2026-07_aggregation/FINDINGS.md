@@ -5,8 +5,13 @@ numbers — the numbers live in `results/`. Design: `PLAN.md`; rationale: decisi
 
 ## AH1 — Scaffold + pre-registration
 
-(in progress — filled when the tree is committed and the contract test is green with the
-measured param counts frozen)
+Done (lab ed50904). The experiment dir is committed and `test_models.jl` is green: the
+three heads honour the 256×256×1 → (1, N) ∈ [0, 1] forward contract, sit just over the
+width(m=2) backbone (gem 131,330, attn 131,458, attn2 135,490 — heaviest 3.2%, against
+A5b's null that +160k bought nothing), and each new head type (GeMBlock, AttnPool,
+AttnPool2) round-trips through JLD2. Counts are frozen in the test for pre-registration;
+none have been trained. The aggregation op is the sole change from width — the rank-order
+lever (D31) aimed at the banded confuser that global-average pooling discards (D37/D42).
 
 ## AH2 — Head ladder results
 
