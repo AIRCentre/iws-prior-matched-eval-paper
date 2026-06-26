@@ -1,0 +1,46 @@
+# Iteration-3 tracker — the aggregation-head lever
+
+Stages in execution order. Status: `planned` / `active` / `done`. Design and
+rationale: `PLAN.md`, decisions.md D42. The baseline is the iteration-2 promoted
+width net (m=2); its per-seed dev scores are reused, not re-run.
+
+## AH1 — Scaffold + pre-registration · active
+
+This dir, `PLAN.md` (design + the adversarial critique as the close gate),
+`TRACKER.md`, `FINDINGS.md`; the three head constructors in `models/candidates.jl`
+(GeMBlock, AttnPool, AttnPool2 + gem_net/attn_net/attn2_net) and the CPU contract test
+`scripts/test_models.jl`. Harness env only; no analysis env yet (declared at AH2 with
+the comparison, as iteration-2 deferred it to A2). **Done when:** the tree is committed,
+the adversarial critique is in `PLAN.md`, and `test_models.jl` is green with the measured
+param counts frozen.
+
+## AH2 — Run the head ladder · planned
+
+Webtop GPU, the inherited apparatus, dev-only, five seeds per rung, each rung seed-paired
+against the fixed width baseline (scores reused). Precision reported across the band
+{0.70, 0.75, 0.80, 0.85} (D35), not only at 0.80. Needs the per-experiment analysis env
+(declared and resolved here). **Done when:** per-rung dev metrics (with the band) committed
+and compared under the decision rule (~0.02 seed-paired CI vs width), and the
+within-ladder marginal (attn2 vs attn) read.
+
+## AH3 — Confuser-negative secondary read · planned
+
+Define and pin the confuser-negative dev `serial_id` set from the confuser footprint
+geometry (152.84°E / 153.07°E, D37) — verified or defined here, not assumed ready — then
+report whether the promoted head suppresses scores there. Secondary / consolidation, not
+the promotion gate. **Done when:** the pinned set and the score-suppression read are
+committed.
+
+## AH4 — Lockbox read · planned (held, consent-gated)
+
+Single touch (D32) on the strongest model. **Never touched without Jay's express consent**
+(2026-06-26). Held for iteration-3's strongest model; if the heads tie width, the read
+lands on width, still only on consent. **Done when:** the one lockbox read is recorded.
+
+## AH5 — Report + promote · planned
+
+Three-number axis (D07) on the promoted model; the operational operating point chosen here
+from the band and the then-current cross-architecture FN core (D35), separate from the
+fixed ranking floor; integration into `ml_trainer`/`ml_classifier` with the contract smoke
+test. Reporting gated on iws-10. **Done when:** the model is promoted, the operating point
+chosen, and the reporting axis filled.
