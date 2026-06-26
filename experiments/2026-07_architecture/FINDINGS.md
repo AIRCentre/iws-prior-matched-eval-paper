@@ -134,7 +134,32 @@ runs under `results/runs/{dilated,width,stride1}_seed*`. Lab 7cdaf53.
 
 ## A5b — Capacity ladder
 
-(pending)
+The width multiplier was escalated past A5's m=2 promotion — width3 (m=3, 290,657) and
+width4 (m=4, 512,449), five seeds, A5's apparatus on cell-D data (D41). The curve plateaus
+at m=2: width3's marginal gain over width is a tie straddling zero, and width4 — the
+pre-registered one-rung-past-the-knee confirmation — is also a tie, AUC flat across the
+chain. The knee is at m=3 (find_knee), confirmed by width4; m=5 was not triggered (it was
+conditional on the rule not tripping at m=4, and it tripped at m=3). The one capacity payoff
+was m=1 to m=2 (A5). **width (m=2, 131,329) is the promoted architecture**, the precision
+peak.
+
+m=3 (290,657) sits at the draft net's parameter scale (283,329) and the curve is flat
+there, so the GMD draft net's extra capacity would not have helped at the operating point —
+its capacity is a point on our flat curve. The D40 lineage result is a demonstrated plateau,
+not asserted, and it settles D41's demotion of the draft net to reference-only.
+
+width peaks below the 0.90 interim bar, and capacity is now shown not to close the gap. Per
+PLAN critique #4 a plateau below the bar is the signal for a different mechanism, not more of
+the same lever — the indicated next lever is the aggregation head (iteration-3, pre-registered
+in D42): a spatially-weighting pool to attack the banded A4 confuser that global-average
+pooling discards. Trigger 2 of the stopping rule (overfitting onset, the train–dev gap) reads
+from the saved checkpoints separately; width4's low train loss is the expected high-capacity
+signature, to be quantified there.
+
+Numbers, the band, both contrasts (vs-anchor and marginal) and the capacity curve:
+`results/capacity_summary.md`, `results/capacity.json`, `results/capacity_band.csv`,
+`results/capacity_contrasts.csv`, `results/figures/capacity_curve.{pdf,png}`. Per-rung runs
+under `results/runs/{width3,width4}_seed*`; harness_sha per `results/runs/metrics.csv`.
 
 ## A6 — Winner decoupling
 

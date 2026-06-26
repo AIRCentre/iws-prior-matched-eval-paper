@@ -58,9 +58,10 @@ against the fixed anchor and against the predecessor rung. A two-trigger stoppin
 checkpoint-rescored train–dev gap) sets the top — the curve and the 4,466-positive budget,
 not a fixed large net. Pre-registered in the PLAN appendix (2026-06-26). Driver
 `run_capacity_ladder.jl` + gating test; mem-probe + GPU re-verify pre-flights, width4
-gradient-checkpointed at fixed batch if it will not fit the L4 (D38/D27). **Done when:**
-per-rung dev metrics with the band committed, the stopping rule resolved, and the promoted
-model named.
+gradient-checkpointed at fixed batch if it will not fit the L4 (D38/D27). **Done 2026-06-26 (D42).** width (m=2, 131,329) is the promoted architecture and the
+precision peak; the curve plateaus at m=2 — width3 ties it, width4 (the one-rung-past
+confirmation) ties it, AUC flat — so the knee is at m=3 and m=5 is not triggered. See
+FINDINGS A5b; `results/capacity_*`, `results/figures/capacity_curve.{pdf,png}`.
 
 ## A6 — Decouple any bundled winner · planned (vacuous for width)
 
