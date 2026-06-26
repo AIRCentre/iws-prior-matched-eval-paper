@@ -100,7 +100,37 @@ directed rungs 34,465.
 
 ## A5 — Ladder results
 
-(pending)
+**width promotes; the directed rungs do not; the conditional escalation does not fire.**
+The pre-registered ladder (D38) ran on dev at five seeds, each rung seed-paired against
+the fixed anchor (iteration-1 cell D, not re-run, D38). The capacity probe — width,
+uniform 2× channels — is the only rung that beats the anchor by more than the dev
+seed-paired 95% CI at the 0.80 ranking floor, and it lifts the whole reported
+recall-floor band (D35), not just that point, and AUC with it: a rank-order gain (D31),
+so genuine discrimination rather than capacity for its own sake. The dilated canary ran
+first — the novel `Chain`/`DilConvBlock` serialize path — and validated the
+train→checkpoint→reload→score pipeline end-to-end before the batch committed.
+
+The two parameter-neutral directed rungs fail: stride1 (reduced first-conv stride,
+higher early resolution) is a clear no-lift, its paired-Δ interval wholly below zero;
+dilated (wider receptive field) a formal tie, the interval straddling zero but with a
+negative point estimate. Read against D37's clustered banded look-alike, that says
+neither higher input resolution nor a wider receptive field is the missing ingredient —
+capacity in the global-average-pooled representation is (D38's reasoning for width, not
+depth, as the capacity flavour).
+
+The conditional deeper-and-wider escalation (D38) does not fire — gated on no rung
+clearing the margin, and width does. dilated's tie is not escalated to nine seeds (D39):
+the point estimate is the wrong sign, so more seeds cannot make it overtake width. width
+is the model A7's single lockbox read (D32) and A8's reporting (D07) land on; A6's
+decoupling is vacuous for width (architecture-only on the inherited recipe), leaving the
+draft-net rung under iws-10.
+
+Numbers, the band table, the seed-paired contrasts and the figure:
+`results/ladder_summary.md`, `results/ladder.json`, `results/ladder_band.csv`,
+`results/ladder_contrasts.csv`, `results/figures/ladder.{pdf,png}`. Driver
+`scripts/run_ladder.jl` (harness env, gated by `test_run_ladder.jl`); consolidation
+`scripts/compare_ladder.jl` (analysis env, gated by `test_compare_ladder.jl`); per-rung
+runs under `results/runs/{dilated,width,stride1}_seed*`. Lab 7cdaf53.
 
 ## A6 — Winner decoupling
 

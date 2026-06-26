@@ -35,12 +35,18 @@ The concrete rungs, fixed and dated as an appendix to `PLAN.md`, informed by A2.
 Anchor + the framework rungs that the error analysis motivates. **Done when:** the
 appendix is committed before any candidate runs.
 
-## A5 — Run the ladder · planned
+## A5 — Run the ladder · done
 
 Webtop GPU, same apparatus, dev-only, five seeds per rung, seed-paired against the
 anchor. Each rung's precision is reported across the recall-floor band
 {0.70, 0.75, 0.80, 0.85} (D35), not only at 0.80. **Done when:** per-rung dev metrics
 (with the band) committed and compared under the decision rule.
+
+**Done 2026-06-26 (lab 7cdaf53, D39).** width promotes — beats the anchor beyond the
+seed-paired CI across the recall-floor band; stride1 a clear no-lift, dilated a
+wrong-sign tie, neither escalated; the conditional deeper-and-wider escalation does
+not fire. width is the promoted architecture. See FINDINGS A5; `results/ladder_*`,
+`results/figures/ladder.{pdf,png}`.
 
 ## A6 — Decouple any bundled winner · planned
 
