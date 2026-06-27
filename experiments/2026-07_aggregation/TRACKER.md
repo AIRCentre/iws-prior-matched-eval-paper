@@ -19,7 +19,7 @@ param counts frozen.
 counts (131,330 / 131,458 / 135,490), and a JLD2 round-trip per head type (GeMBlock,
 AttnPool, AttnPool2).
 
-## AH2 — Run the head ladder · planned
+## AH2 — Run the head ladder · done
 
 Webtop GPU, the inherited apparatus, dev-only, five seeds per rung, each rung seed-paired
 against the fixed width baseline (scores reused). Precision reported across the band
@@ -27,6 +27,13 @@ against the fixed width baseline (scores reused). Precision reported across the 
 (declared and resolved here). **Done when:** per-rung dev metrics (with the band) committed
 and compared under the decision rule (~0.02 seed-paired CI vs width), and the
 within-ladder marginal (attn2 vs attn) read.
+
+**Done 2026-06-27 (lab 6187683; apparatus 09fb306).** All 15 runs (attn2/gem/attn × 5
+seeds, cell D, 30000 steps) committed with the band, the analysis env resolved, and compared
+under the decision rule; the attn2−attn marginal read. **gem promotes**; attn and attn2
+no-lift; the marginal ties (the second attention layer pays nothing). gem is the designated
+lockbox model (D32/AH4), held. Numbers in `results/head_ladder_summary.md`; rationale D43;
+FINDINGS AH2.
 
 ## AH3 — Confuser-negative secondary read · planned
 
