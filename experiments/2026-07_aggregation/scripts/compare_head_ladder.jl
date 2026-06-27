@@ -382,8 +382,9 @@ function write_md(path, models, contrasts, marginal)
             best = contrasts[argmax([c.mean for c in contrasts])]
             @printf(io, "Clears the margin: %s. Strongest is **%s** (delta %+.4f vs width). ",
                     join(promoted, ", "), best.rung, best.mean)
-            println(io, "The aggregation mechanism lifts precision@recall - a rank-order gain over ",
-                        "width's global-average pool. The single lockbox read (D32/AH4) lands on the ",
+            println(io, "The aggregation mechanism lifts precision at the recall floor over width's ",
+                        "global-average pool - the metric that carries the decision; AUC and AP concur ",
+                        "but do not decide it. The single lockbox read (D32/AH4) lands on the ",
                         "strongest model, consent-gated.")
         elseif !isempty(ties)
             println(io, "No head clears the margin; $(join(ties, ", ")) tie - escalate to nine seeds ",
