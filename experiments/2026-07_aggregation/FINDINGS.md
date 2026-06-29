@@ -88,6 +88,39 @@ from the factorial cells' errors, so gem clearing it partly restates its overall
 gain — interpretability, not a gate (critique #7). gem's residual 12 is the
 precision-ceiling input.
 
+## AH3b — Precision-ceiling read
+
+Done. `ceiling_read.jl` (gated by `test_ceiling_read.jl`) reports the precision/F1 ceiling
+gem's false-positive floor imposes, as a spectrum over the irreducibility criterion rather than
+one chosen floor (the D29 sensitivity discipline). For each floor S the ceiling is exact: the
+dev PR curve re-swept on (all positives + S), every negative outside S taken as perfectly
+rejected. Floors run from the strictest — the 12 residual scenes gem fires on across all five
+seeds that also sit in the factorial 40-core — through negatives firing in ≥5/4/3/2/1 of the
+five seeds at the recall-0.80 operating point, to the full negative set, which recovers gem's
+actual curve. Numbers in `results/ceiling_read.{md,json}`; figure `results/figures/precision_ceiling`.
+
+No hard ceiling. The irreducible core does not bind near the destination: the 12-core ceiling is
+max-F1 0.993, and the 25 always-firing negatives leave it at 0.986. F1 0.95 is reachable in
+principle — the ceiling crosses it between the ≥2/5 floor (70 negatives, ceiling 0.961, clears)
+and the ≥1/5 floor (107 negatives, 0.942, misses). At full recall F1 0.95 needs precision ≈
+0.905, i.e. ≲ 91 false positives against the 865 dev positives, so the binding constraint is the
+size of the FP mass, not an irreducible architectural wall.
+
+The FP mass is two populations. Of ~58 false positives per seed at recall 0.80 (range 51–62), 25
+fire in all five seeds — the systematic core, 12 of them the factorial-irreducible residual the
+aggregation lever already halved (AH3) — while the rest is a seed-variable tail (37 negatives
+fire in exactly one seed, 19 in two, 16 in three, 10 in four). The headroom between gem's actual
+max-F1 ≈ 0.88 and the strict-floor ceilings is that variable tail together with the same-class
+systematic rump, not a fresh separable target.
+
+Bound, not verdict. Dev negatives are the verified pool, harder than the live stream (critique
+#4), so the operational ceiling is at least this high; the strict floors derive from the
+factorial cells' errors, so they are interpretability, not a gate (critique #7); footprint labels
+are single-expert. A ceiling above F1 0.95 says the destination is reachable on this data and
+architecture if the reducible FP mass is removed — it does not assert that a cheap lever removes
+it. The timing decision — push a further lever now, or bank gem and feed the proven variety
+lever (D31) with more data — rests on this read but is not closed here.
+
 ## AH4 — Lockbox read
 
 (pending)

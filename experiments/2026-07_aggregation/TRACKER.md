@@ -51,6 +51,23 @@ core persistent firing 30 → 12, gem clears 20 of width's 30 — the demonstrat
 partial (all three scores fall, none clears; 1380174 persists). Cleared and residual are the
 same clustered banded class (`residual_geography.md`). Numbers in `results/`; rationale D44.
 
+## AH3b — Precision-ceiling read · done
+
+The precision/F1 ceiling gem's false-positive floor imposes, reported as a spectrum over the
+irreducibility criterion (the D29 sensitivity discipline), not one chosen floor; the hinge for
+the timing decision. Cheap — dev scores off disk, CPU, nothing re-run. **Done when:** the
+ceiling spectrum and the FP-mass structure are committed and the F1-0.95 reachability is stated
+as a bound against the verified-pool caveat.
+
+**Done 2026-06-29.** `ceiling_read.jl` (gated by `test_ceiling_read.jl`). No hard ceiling: the
+12-core ceiling is max-F1 0.993 and F1 0.95 is reachable in principle, the ceiling crossing it
+between the ≥2/5 floor (70 negatives) and the ≥1/5 floor (107) — ≲ 91 false positives against
+865 dev positives. The FP mass is a 25-scene systematic same-class core (12 of them the
+factorial-irreducible residual, AH3) plus a seed-variable tail. Bound, not verdict
+(verified-pool #4; core from factorial errors #7). Numbers in `results/ceiling_read.{md,json}`,
+figure `results/figures/precision_ceiling`; FINDINGS AH3b. The timing decision rests on this
+read, not closed here.
+
 ## AH4 — Lockbox read · planned (held, consent-gated)
 
 Single touch (D32) on the strongest model. **Never touched without Jay's express consent**
