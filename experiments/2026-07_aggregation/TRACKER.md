@@ -35,13 +35,21 @@ no-lift; the marginal ties (the second attention layer pays nothing). gem is the
 lockbox model (D32/AH4), held. Numbers in `results/head_ladder_summary.md`; rationale D43;
 FINDINGS AH2.
 
-## AH3 — Confuser-negative secondary read · planned
+## AH3 — Confuser-negative secondary read · done
 
 Define and pin the confuser-negative dev `serial_id` set from the confuser footprint
 geometry (152.84°E / 153.07°E, D37) — verified or defined here, not assumed ready — then
 report whether the promoted head suppresses scores there. Secondary / consolidation, not
 the promotion gate. **Done when:** the pinned set and the score-suppression read are
 committed.
+
+**Done 2026-06-29.** Set pinned (`build_confuser_set.jl` →
+`confuser_set_20260621T120557Z.csv`: the four footprint serials plus the 40-scene core,
+wobble 0) and read (`confuser_read.jl`, `residual_geography.jl`, gem vs width). Mechanism:
+GeM exponent ≈4.9 (`gem_p.json`), peak-emphasising pooling. Class-level suppression strong —
+core persistent firing 30 → 12, gem clears 20 of width's 30 — the demonstrated 152.84°E site
+partial (all three scores fall, none clears; 1380174 persists). Cleared and residual are the
+same clustered banded class (`residual_geography.md`). Numbers in `results/`; rationale D44.
 
 ## AH4 — Lockbox read · planned (held, consent-gated)
 

@@ -9,6 +9,12 @@ the GMD draft net's parameter scale) and m=4 both tied it, AUC flat across the c
 plateau below the bar is the signal for a different *mechanism*, not more of the same
 lever.
 
+*Amendment 2026-06-29 (D44): "the 0.90 interim bar" in this plan's framing — both here and
+the "0.868 → 0.90" climb under Power and the decision rule — is GOALS' F1 0.90, a distinct
+metric from the precision@recall-0.80 ranking target the climb actually moves; F1 0.90 is
+unreachable at the recall-0.80 floor and is assessed only at a promotion-time operating
+point (D35). The pre-registered protocol below is unchanged.*
+
 This iteration inherits iteration-1/-2's frozen split, prior-matched evaluation and
 harness wholesale, and changes one thing: the aggregation op. Provenance and rationale
 live in `decisions.md` (D42 governs and pre-registers this iteration); this file is the

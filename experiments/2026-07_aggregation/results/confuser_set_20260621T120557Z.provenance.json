@@ -1,0 +1,34 @@
+{
+    "pin": "20260621T120557Z",
+    "generated": "2026-06-29T08:39:56Z",
+    "generator": "scripts/build_confuser_set.jl",
+    "harness_sha": "ef72687",
+    "radius_km": 5,
+    "site_A": {
+        "centre_lon": 152.8367255,
+        "centre_lat": -68.50046200000001,
+        "anchors": [
+            321996,
+            1380174,
+            1489100
+        ],
+        "members": [
+            321996,
+            1380174,
+            1489100
+        ]
+    },
+    "site_B": {
+        "centre_lon": 153.0666,
+        "centre_lat": -68.3673,
+        "members": [
+            811653
+        ]
+    },
+    "core": {
+        "n": 40,
+        "fp_wobble": 0
+    },
+    "coords": "dev_coords_20260621T120557Z.csv",
+    "factorial_runs": "experiments/2026-06_prior-aware-retrain/results/runs"
+}

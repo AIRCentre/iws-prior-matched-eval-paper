@@ -46,7 +46,47 @@ from the saturated tail. gem is the designated model for the single lockbox read
 
 ## AH3 — Confuser-negative read
 
-(pending)
+Done. The set is `build_confuser_set.jl` → `confuser_set_20260621T120557Z.csv`: dev
+negatives within 5 km great-circle of the two documented confuser-site centres (152.84°E,
+153.07°E, D37) — sub-vignette, well inside the 17.5 km between the sites and the 72 km to
+the nearest other negative, so every 12-day-repeat pass at a site is taken and no other
+scene's centroid is reached; the three 152.84°E firing serials anchor it (asserted
+recovered), site B is its single documented dev pass, and the 40-scene irreducible core is
+enumerated alongside (FP-reproduction wobble 0). The read is `confuser_read.jl` and
+`residual_geography.jl`, gem vs the width(m=2) baseline at each model's own recall-0.80
+operating point, scores off disk.
+
+Mechanism: gem's learned GeM exponent is ≈4.9 on every seed (`gem_p.json`), well off
+average pooling (p=1) toward max-like pooling — it weights the peak response, the localised
+structure global-average pooling dilutes against a diffuse banded confuser. The lever works
+by emphasising the peak, not by learning where to attend; the attention heads can attend
+and overfit instead (D43) — two findings, not one mechanism.
+
+Suppression is strong at the class level and partial at the demonstrated site. Across the
+40-scene core, persistent (all-five-seed) firing falls from width's 30 to gem's 12, gem
+clearing 20 of width's 30; but on the three 152.84°E fires gem lowers every score and
+clears none — the stubborn one (1380174) is the scene the confuser story was built on. So
+gem suppresses the banded *class* while the most-demonstrated site persists, and the result
+rests on the population, not the three scenes.
+
+Geography does not separate what gem fixes from what it keeps: the 20 cleared and the
+residual are both clustered banded look-alikes (`residual_geography.md`) — cleared
+decisively (null p < 0.001), the residual clustered too once its lone polar outlier
+(1380174) is dropped (leave-one-out mean nearest-neighbour 1966 → 1399 km, null p 0.045 →
+0.001). The residue is harder *instances of the same class*, not a separable sub-region, so
+the next-lever question is left to the precision-ceiling read.
+
+On the bar: gem's 0.924 precision at the recall-0.80 floor (AH2) clears the
+precision@recall-0.80 ranking target of 0.90; its max dev F1 ≈ 0.88 (`gem_f1.json`) is
+short of the F1 0.90 interim bar (GOALS), which is arithmetically unreachable at the
+recall-0.80 floor and lives only at a promotion-time operating point (D35). Distinct 0.90s
+— see D44.
+
+Caveats: dev negatives are the verified pool, not a stream sample (critique #4); the
+footprint sites carry single-expert labels (confuser_sites.md); and the core is defined
+from the factorial cells' errors, so gem clearing it partly restates its overall precision
+gain — interpretability, not a gate (critique #7). gem's residual 12 is the
+precision-ceiling input.
 
 ## AH4 — Lockbox read
 
