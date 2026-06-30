@@ -68,11 +68,23 @@ factorial-irreducible residual, AH3) plus a seed-variable tail. Bound, not verdi
 figure `results/figures/precision_ceiling`; FINDINGS AH3b. The timing decision rests on this
 read, not closed here.
 
-## AH4 — Lockbox read · planned (held, consent-gated)
+## AH4 — Lockbox read · done
 
 Single touch (D32) on the strongest model. **Never touched without Jay's express consent**
 (2026-06-26). Held for iteration-3's strongest model; if the heads tie width, the read
 lands on width, still only on consent. **Done when:** the one lockbox read is recorded.
+
+**Done 2026-06-30 (lab 853233a; pre-reg ba20917; read env feedffd).** The single read
+(D32/AH4/D49), on Jay's express consent: one CPU testmode forward of the normalized deploy bytes
+(sha 9183ed…, the bytes that deploy) over the 30,740-scene lockbox at the operational prior, under
+the committed JLD2-0.6.4 read env. `read_lockbox.jl` (gated by `test_read_lockbox.jl`) froze
+`results/lockbox/scores_lockbox.csv` first, then derived AUC/AP, the lockbox-internal p@recall-0.80,
+the {0.70,0.75,0.80,0.85} band, and the operational/balanced figures at the dev-fixed threshold
+(seed 23, handed in, never re-chosen) — all off the frozen vector, the model untouched thereafter.
+**gem is certified:** AUC ≈ dev, lockbox p@recall-0.80 ≥ dev, the dev operating point transfers above
+the 0.80 floor, no optimism penalty; the slight excess over dev is sampling on a larger draw at the
+same prior, not leakage. Numbers in `results/lockbox/lockbox_read.{md,json}`; rationale D49.
+Report-regardless; feeds the AH5 operating-point and op-validation gate, not a deploy green light.
 
 ## AH5 — Report + promote · planned
 

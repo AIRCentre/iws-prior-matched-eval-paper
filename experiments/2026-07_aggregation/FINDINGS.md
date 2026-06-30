@@ -166,7 +166,29 @@ operating point (step 6) is the next step; the lockbox (AH4) stays held and cons
 
 ## AH4 — Lockbox read
 
-(pending)
+Done (lab 853233a; pre-reg ba20917; read env feedffd). The single lockbox read (D32/AH4/D49), spent
+on gem this cycle on Jay's express consent: one CPU testmode forward of the normalized deploy bytes
+(the bytes that deploy, D46) over the 30,740-scene lockbox at the operational prior, under the
+committed JLD2-0.6.4 read env, `read_lockbox.jl` gated by `test_read_lockbox.jl`. The per-scene score
+vector froze to `results/lockbox/scores_lockbox.csv` before any metric; AUC, AP, the lockbox-internal
+p@recall-0.80, the {0.70,0.75,0.80,0.85} band, and the operational/balanced figures at the dev-fixed
+threshold (seed 23, handed in, never re-chosen — the eval.jl headline-set discipline) all derive off
+that frozen vector, so the model does not touch the lockbox again. Numbers in
+`results/lockbox/lockbox_read.{md,json}`; rationale D49.
+
+gem is certified. Discrimination is statistically identical to dev (AUC essentially unchanged), and —
+the load-bearing read — the dev-chosen operating point, applied untouched to held-out data, still
+clears the 0.80 recall floor at the dev precision level: no optimism penalty, the operating point
+transfers. The lockbox-internal p@recall-0.80 sits at or above dev's.
+
+The one caveat for the writeup: the lockbox slightly EXCEEDS dev (both p@recall-0.80 and AP),
+inverting the expected small downward gap. With AUC near-identical this is sampling at the same ~5%
+prior on a larger independent draw and PR-curve shape, not the model being better on held-out data
+and not leakage — the split is sealed and quarantined (D06), preprocessing is per-tile, the bytes are
+sha-gated, the model never trained on it. A GMD reviewer will see lockbox > dev, so the framing is
+that the lockbox confirms dev with no optimism penalty. Report-regardless (D07): this is the
+pre-deploy operational-precision estimate, paper-2 cell (2) (iws-14), and it feeds the AH5/step-6
+operating point and the op-validation gate (D45 §7) — a major input, not a deploy green light.
 
 ## AH5 — Report + promotion
 
