@@ -131,6 +131,22 @@ then-current cross-architecture FN core (D35). Promotion into the platform is a 
 integration job (the verbatim `ml_trainer`/`ml_classifier` definitions and the contract
 smoke test change), not a clean drop-in.
 
+*Amendment 2026-06-30 (D48, iws-13 step 4): the cross-model FN core named here and at D35 is
+built now, ahead of the operating-point choice (step 6), by `scripts/fn_core.jl`. The
+systematic-miss estimate is read on three nested axes — cross-seed (gem's five seeds),
+cross-architecture (gem, width, attn, attn2 on the cell-D recipe) and cross-recipe (the
+iteration-1 factorial cells A/C/D/E on the deployed 34k architecture) — the headline core being
+the intersection: positives missed persistently across every seed, architecture and recipe, the
+FN mirror of the FP 40-core (D37). For the deploy model (gem, the `deploy_pin.json` seed and the
+five-seed mean) the read reports, across the {0.70, 0.75, 0.80, 0.85} band, the forgone-positive
+set split into systematic (core) and stochastic (recoverable) as set counts, not a transferred
+percentage (D45 §4) — the step-6 input. The FN direction of the verified-pool caveat is
+load-bearing and runs opposite to the FP ceiling: the dev positives are the verified-unanimous
+pool, so the core under-states the operational systematic-miss rate, and the deployed model's
+~4% sub-0.5 floor (baseline handover §6) stays a corroborating prior, not the number. Full
+pre-registration and the adversarial critique are in the `fn_core.jl` header. The head-ladder
+protocol above is unchanged.*
+
 ## Adversarial critique (the close gate)
 
 Iteration-3's design is not final until these are answered (rule 3, the way iterations 1-2
