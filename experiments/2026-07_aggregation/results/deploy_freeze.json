@@ -1,9 +1,15 @@
 {
-    "generated": "2026-06-30T08:01:14Z",
+    "generated": "2026-06-30T09:59:40Z",
     "generator": "scripts/freeze_deploy.jl",
-    "model": "experiments/2026-07_aggregation/results/runs/gem_seed23/model.jld2",
+    "model": "experiments/2026-07_aggregation/results/deploy/model.jld2",
     "pin": "experiments/2026-07_aggregation/results/deploy_pin.json",
-    "lab_head": "286868550761fb8aa65299a514899bdd3b4f7e9a",
-    "sha256": "b2ed04cd107bd92f1b22cdf38d775f7217c36d1e41a61fca1a04673de581e7ba",
-    "s3_uri": "s3://wws-jpinelo/iws-classifier/deploy-freeze/gem-seed23-2868685/model.jld2"
+    "lab_head": "23a8ba86651cabc5ef770d1248a40e0401af7a24",
+    "sha256": "9183ed397611131654e724ae44a3ee3148939e1bf3af74e9b0914a558142b0af",
+    "s3_uri": "s3://wws-jpinelo/iws-classifier/deploy-freeze/gem-seed23-deploy-normalized/model.jld2",
+    "derived_from": {
+        "model": "experiments/2026-07_aggregation/results/runs/gem_seed23/model.jld2",
+        "sha256": "b2ed04cd107bd92f1b22cdf38d775f7217c36d1e41a61fca1a04673de581e7ba",
+        "normalized_by": "experiments/2026-07_aggregation/scripts/normalize_deploy.jl",
+        "note": "dead Dropout rng swapped StableRNGs.LehmerRNG -> MersenneTwister(23); forward provably unchanged under testmode"
+    }
 }
