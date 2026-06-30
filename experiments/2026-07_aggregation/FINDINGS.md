@@ -121,6 +121,49 @@ architecture if the reducible FP mass is removed — it does not assert that a c
 it. The timing decision — push a further lever now, or bank gem and feed the proven variety
 lever (D31) with more data — rests on this read but is not closed here.
 
+## FN core — the systematic-miss floor (iws-13 step 4)
+
+Done. `fn_core.jl` (gated by `test_fn_core.jl`) builds the cross-model false-negative core — the
+systematic-miss estimate the operational operating point (step 6, D35/D45 §4) is set against, the
+FN mirror of the FP 40-core (D37). A positive is missed by a (model, seed) when it scores below
+that run's recall-0.80 threshold (recomputed from the scores, cross-checked against `metrics.csv`);
+the core is read on three nested axes, persistent (all five seeds) on each — cross-seed (gem alone),
+cross-architecture (gem, width, attn, attn2 on cell D), cross-recipe (the iteration-1 factorial
+cells A/C/D/E on the deployed 34k net). Numbers in `results/fn_core.{md,json}`; figure
+`results/figures/fn_core`.
+
+The systematic floor is ~34 positives and flat across the band. The funnel narrows gem-persistent
+106 → architecture-systematic 38 → all-axes core 34 (recipe-systematic 88); the headline FN core is
+the 34 missed by every seed, every architecture and every recipe. At the deploy seed (23) the
+recall-floor band {0.70, 0.75, 0.80, 0.85} forgoes 259 / 209 / 173 / 128 positives, of which the
+systematic core is 34 at every point — so the operating-point choice within the band trades
+precision against *stochastic*, recoverable recall only (139 of the 173 forgone at recall 0.80),
+while the systematic loss is fixed wherever it lands. That is the step-6 input: the band is a
+recoverable-recall dial above a ~34-scene floor the operating point cannot move.
+
+The floor corroborates the deployed prior. 34/865 ≈ 3.9% sits on the deployed `20260602-01` model's
+242/6435 ≈ 3.8% sub-0.5 floor (baseline handover §6) — two different models, two different
+populations, the same few-percent systematic-miss floor. Read as "a few percent", not an equality:
+the deployed figure is the operational adjudicated set at a 0.5 cut, gem's is the dev pool at the
+recall-0.80 operating point.
+
+Secondary, interpretive: architecture diversity recovers more hard positives than recipe diversity.
+All-architectures-persistent collapses to 38 where all-recipes-persistent only reaches 88, and the
+attention heads miss fewer positives than gem or width (per-family persistent: attn 73, attn2 68,
+gem 106, width 125; recipes A/C/D/E 102–127) — swapping the head catches more of the hard positives
+than swapping the training recipe. The FN-side echo of AH2/AH3, where the aggregation op carried the
+discrimination.
+
+Bound, not verdict, and the caveat runs opposite to the FP ceiling. The dev positives are the
+verified-unanimous pool, so the fainter, ambiguous true positives (adjudicated inconclusive) are
+absent — the core UNDER-states the operational systematic-miss rate, where the AH3b FP ceiling
+over-stated precision by holding hard dev negatives. Seed-persistence is the within-model
+recoverability proxy and cross-architecture/recipe persistence the between-model one; neither is
+production reprocessing exactly, so "systematic" is scoped to this model family and this data, not
+"permanent". The cross-architecture/recipe axes are what keep a gem-defined core from being circular
+(critique #7): a miss shared by models that never saw the same training data is not a gem quirk. The
+operating point (step 6) is the next step; the lockbox (AH4) stays held and consent-gated.
+
 ## AH4 — Lockbox read
 
 (pending)

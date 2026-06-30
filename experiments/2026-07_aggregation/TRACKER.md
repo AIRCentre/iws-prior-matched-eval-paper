@@ -81,3 +81,9 @@ from the band and the then-current cross-architecture FN core (D35), separate fr
 fixed ranking floor; integration into `ml_trainer`/`ml_classifier` with the contract smoke
 test. Reporting gated on iws-10. **Done when:** the model is promoted, the operating point
 chosen, and the reporting axis filled.
+
+**AH5 input — FN core built 2026-06-30 (iws-13 step 4).** The cross-model systematic-miss floor
+the operating-point choice is set against (D35/D45 §4) is now read: ~34/865 (~4%), flat across the
+{0.70, 0.75, 0.80, 0.85} band, so the band is a recoverable-recall dial above a fixed floor.
+`results/fn_core.{md,json}`, FINDINGS. The operating-point choice it feeds, the lockbox read (AH4)
+and the three-number reporting remain.
