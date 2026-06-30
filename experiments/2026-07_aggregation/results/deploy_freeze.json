@@ -1,0 +1,9 @@
+{
+    "generated": "2026-06-30T08:01:14Z",
+    "generator": "scripts/freeze_deploy.jl",
+    "model": "experiments/2026-07_aggregation/results/runs/gem_seed23/model.jld2",
+    "pin": "experiments/2026-07_aggregation/results/deploy_pin.json",
+    "lab_head": "286868550761fb8aa65299a514899bdd3b4f7e9a",
+    "sha256": "b2ed04cd107bd92f1b22cdf38d775f7217c36d1e41a61fca1a04673de581e7ba",
+    "s3_uri": "s3://wws-jpinelo/iws-classifier/deploy-freeze/gem-seed23-2868685/model.jld2"
+}
