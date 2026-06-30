@@ -147,6 +147,28 @@ pool, so the core under-states the operational systematic-miss rate, and the dep
 pre-registration and the adversarial critique are in the `fn_core.jl` header. The head-ladder
 protocol above is unchanged.*
 
+*Amendment 2026-06-30 (iws-13 step 5 — the lockbox read). Registers the single, consent-gated
+lockbox read of the banked gem head before any number is seen (D32/D45; the unbiased read named
+in critique #1). The read is ONE testmode forward pass of the normalized deploy bytes
+(`gem_seed23`, `results/deploy/model.jld2`, sha pinned in `deploy_freeze.json`, the bytes that
+deploy — D46) over the `:lockbox` split, scored at the operational ~5% prior the split is built
+at (D05/D22). The raw per-scene scores are frozen to `results/lockbox/scores_lockbox.csv` BEFORE
+any metric is computed; every reported figure — AUC, AP, the lockbox-internal p@recall-0.80 (the
+`dev >= lockbox` ranking check, against gem's dev 0.9227), the {0.70, 0.75, 0.80, 0.85} band, and
+the operational/balanced figures at the dev-FIXED threshold (`deploy_pin.json` `confidence_min`,
+seed 23, handed in and never re-chosen on the lockbox per the eval.jl discipline) — derives off
+that one frozen vector, so the model never sees the lockbox twice and the step-6 operating point
+projects onto the same frozen scores afterward. Read-once is enforced in code: the generator
+refuses without `--i-have-consent`, refuses on a deploy-bytes sha mismatch, and refuses if
+`scores_lockbox.csv` already exists; CPU only, no CUDA. `--dry-run` exercises the whole apparatus
+(sha gate, manifest/store asserts, a forward on a DEV tile) and stops before the lockbox is
+scored. Report-regardless once taken (the lockbox is the central pre-deploy estimate of
+operational precision; train >= dev >= lockbox >= prod, the gap expected small and downward —
+D07/D45). Generator and synthetic-fixture test (`scripts/read_lockbox.jl`,
+`scripts/test_read_lockbox.jl`) are committed at this pre-registration; the read runs at a later
+commit, the same two-commit discipline as the FN core (D48). Reporting (the three-number axis) is
+iws-14; this amendment registers method only.*
+
 ## Adversarial critique (the close gate)
 
 Iteration-3's design is not final until these are answered (rule 3, the way iterations 1-2
