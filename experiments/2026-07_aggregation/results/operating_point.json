@@ -1,0 +1,103 @@
+{
+    "pin": "20260621T120557Z",
+    "generated": "2026-06-30T21:00:44Z",
+    "generator": "scripts/operating_point.jl",
+    "deploy_sha256": "9183ed397611131654e724ae44a3ee3148939e1bf3af74e9b0914a558142b0af",
+    "deploy_seed": 23,
+    "recall_floor": 0.8,
+    "lockbox": {
+        "n": 30740,
+        "n_pos": 1537,
+        "n_neg": 29203,
+        "auc": 0.9934049364497204,
+        "ap": 0.9442728142234222
+    },
+    "chosen": {
+        "recall_floor": 0.8,
+        "dev_fixed_threshold": 0.935449,
+        "source": "deploy_pin.json confidence_min (seed 23, recall-0.80 dev), cross-checked against fn_core dev band",
+        "cell2_operational": {
+            "precision": 0.9270605397520059,
+            "recall": 0.8269355888093689,
+            "f1": 0.8741403026134801
+        },
+        "lockbox_confusion": {
+            "tp": 1271,
+            "fp": 100,
+            "tn": 29103,
+            "fn": 266
+        },
+        "lockbox_fpr": 0.0034243057220148614
+    },
+    "band": [
+        {
+            "recall_dev": 0.7,
+            "threshold": 0.990642,
+            "dev_forgone": 259,
+            "dev_systematic_core": 34,
+            "dev_systematic_gem": 106,
+            "dev_stochastic": 225,
+            "lb_precision": 0.964527027027027,
+            "lb_recall": 0.7430058555627846,
+            "lb_f1": 0.8393972804116134,
+            "lb_tp": 1142,
+            "lb_fp": 42,
+            "lb_tn": 29161,
+            "lb_fn": 395,
+            "lb_fpr": 0.0014382084032462418
+        },
+        {
+            "recall_dev": 0.75,
+            "threshold": 0.971914,
+            "dev_forgone": 209,
+            "dev_systematic_core": 34,
+            "dev_systematic_gem": 106,
+            "dev_stochastic": 175,
+            "lb_precision": 0.9405864197530864,
+            "lb_recall": 0.7931034482758621,
+            "lb_f1": 0.860571831980233,
+            "lb_tp": 1219,
+            "lb_fp": 77,
+            "lb_tn": 29126,
+            "lb_fn": 318,
+            "lb_fpr": 0.0026367154059514434
+        },
+        {
+            "recall_dev": 0.8,
+            "threshold": 0.935449,
+            "dev_forgone": 173,
+            "dev_systematic_core": 34,
+            "dev_systematic_gem": 106,
+            "dev_stochastic": 139,
+            "lb_precision": 0.9270605397520059,
+            "lb_recall": 0.8269355888093689,
+            "lb_f1": 0.8741403026134801,
+            "lb_tp": 1271,
+            "lb_fp": 100,
+            "lb_tn": 29103,
+            "lb_fn": 266,
+            "lb_fpr": 0.0034243057220148614
+        },
+        {
+            "recall_dev": 0.85,
+            "threshold": 0.802453,
+            "dev_forgone": 128,
+            "dev_systematic_core": 34,
+            "dev_systematic_gem": 94,
+            "dev_stochastic": 94,
+            "lb_precision": 0.8951612903225806,
+            "lb_recall": 0.8666232921275211,
+            "lb_f1": 0.8806611570247934,
+            "lb_tp": 1332,
+            "lb_fp": 156,
+            "lb_tn": 29047,
+            "lb_fn": 205,
+            "lb_fpr": 0.005341916926343184
+        }
+    ],
+    "per_session_lever": "Operating point ships as the validator-queue confidence_min band recommendation (iws-2 / D45(2)), not a predict() recut; a load-pressed validator tightens their own session without a default recall cut.",
+    "caveats": {
+        "fn_direction": "the dev forgone split is on the verified-unanimous pool, so 'dominantly stochastic/recoverable' under-states the operational systematic-miss rate (load-bearing; D48); argues against tightening below the floor.",
+        "fp_direction": "lockbox negatives are the verified pool (validator-burden population), not a live-stream sample (critique #9); the projected precision is cell (2), the honest pre-deploy predictor, not the operational number (cell 3, post-deployment)."
+    }
+}

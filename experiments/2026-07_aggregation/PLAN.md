@@ -169,6 +169,25 @@ D07/D45). Generator and synthetic-fixture test (`scripts/read_lockbox.jl`,
 commit, the same two-commit discipline as the FN core (D48). Reporting (the three-number axis) is
 iws-14; this amendment registers method only.*
 
+*Amendment 2026-06-30 (iws-13 step 6 — the operational operating point). Records the choice of
+gem's operational operating point (D35/D45 §4/D50), the deployment dial distinct from the
+recall-0.80 ranking pin. The point is chosen on DEV from the recall-floor band
+{0.70, 0.75, 0.80, 0.85} against the cross-model FN core (`fn_core.json`, step 4) so the forgone
+recall above the floor is dominantly stochastic (recoverable), and the dev-fixed threshold
+(`deploy_pin.json` `confidence_min`, seed 23, cross-checked against the committed dev band) is
+PROJECTED onto the frozen `scores_lockbox.csv` (the single read, D49) — no second read, no model,
+no consent. The lockbox never selects its own operating point (the `eval.jl` discipline; the
+generator only ever calls `confusion()` at a handed-in threshold, never `precision_at_recall` on
+the lockbox). Decision (D50, confirmed): ship at the recall-0.80 dev-fixed threshold — the band
+below 0.80 is a GOALS/D45 floor revision, not a step-6 call (D45 rejected lowering the floor to
+flatter precision); 0.85 trades precision down for recall the floor does not require; 0.80 is the
+recall-maximal point consistent with the floor guard, and the FP relief is already a per-session
+`confidence_min` lever (iws-2/D45 §2), needing no default cut. This produces cell (2) of the
+three-number axis (D07) at the chosen point. Generator and synthetic-fixture test
+(`scripts/operating_point.jl`, `scripts/test_operating_point.jl`); the numbers live in
+`results/operating_point.{md,json}`, this amendment registers method and the decision. Reporting
+(the three-number axis) is iws-14.*
+
 ## Adversarial critique (the close gate)
 
 Iteration-3's design is not final until these are answered (rule 3, the way iterations 1-2
