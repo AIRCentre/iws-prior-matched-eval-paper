@@ -1,0 +1,15 @@
+{
+  "generated": "2026-06-30T15:35:40Z",
+  "generator": "scripts/read_lockbox.jl",
+  "deploy_sha256": "9183ed397611131654e724ae44a3ee3148939e1bf3af74e9b0914a558142b0af",
+  "read_env_sha": "feedffd",
+  "manifest_pin": "20260621T120557Z",
+  "dev_seed": 23,
+  "dev_fixed_threshold": 0.935449,
+  "n": 30740, "n_pos": 1537, "n_neg": 29203,
+  "auc": 0.9934049364497204, "ap": 0.9442728142234222,
+  "lockbox_internal_p_at_recall_080": 0.9390243902439024,
+  "at_dev_threshold": {"precision": 0.9270605397520059, "recall": 0.8269355888093689, "f1": 0.8741403026134801, "tp": 1271, "fp": 100, "tn": 29103, "fn": 266},
+  "balanced_at_dev_threshold": {"precision": 0.9958761186028289, "recall": 0.8269355888093689, "f1": 0.9035770410835888},
+  "lockbox_internal_band": {"0.7": {"precision": 0.9756756756756757, "recall": 0.7046193884189981, "threshold": 0.9956939220428467}, "0.75": {"precision": 0.9616346955796498, "recall": 0.7501626545217958, "threshold": 0.9896503686904907}, "0.8": {"precision": 0.9390243902439024, "recall": 0.8015614834092388, "threshold": 0.9665126800537109}, "0.85": {"precision": 0.9165497896213184, "recall": 0.8503578399479506, "threshold": 0.8950446248054504}}
+}
