@@ -258,3 +258,40 @@ Every rung is measured against the fixed width(m=2) baseline; the three conv blo
 Promotion only on beating width by more than ≈0.02 across five seeds; ties escalate to nine
 seeds or decide on a secondary axis. The single lockbox read (D32) lands on the strongest
 model, consent-gated; three-number reporting (D07) on the promoted one, under iws-10.
+
+---
+
+## PLAN amendment — fresh-holdout read (out-of-time cell 2), pre-registered 2026-07-01
+
+**What.** An out-of-time cell-(2) read of the banked gem head: the normalized deploy bytes
+(`results/deploy/model.jld2`, the same bytes and the same dev-fixed threshold as the lockbox read,
+D46/D49) scored over a *fresh* held-out set — verified images whose latest verdict post-dates the
+split-lock pin `20260621T120557Z` and which are not in the frozen split. Such data did not exist
+when the split was frozen, so it cannot have leaked. It is a temporal-robustness check, **not**
+cell (3): the population is still the verified/review-selected pool. True cell (3) is the
+post-deployment validator-adjudicated number and is left to the ops window (iws-13 step 7).
+
+**Why pre-registered.** The read is falsifiable — fresh data genuinely could show drift (an acquisition-
+regime shift, a seasonal or geographic change in the banded confuser would drop the fresh precision),
+and that would be a real finding, reported regardless. The generator + its synthetic-fixture test + this
+amendment commit before any score is seen; scores hit disk before any metric; a re-run refuses to
+overwrite the frozen vector without `--refresh`. This posture, not the parameter choices, is the answer
+to the "too good to be true" reading of the lockbox result.
+
+**How scored.** The fresh set is not composed at the operational prior (it is the raw verified pool), so
+precision is not read off it directly. TPR/FPR at the dev-fixed threshold are prior-free; precision is
+PROJECTED to pi = 0.05 via `project_metrics` — the same prior cell (2) is reported at — with the
+realised-prior figure and a {0.04, 0.05, 0.06} sensitivity band riding along (the operational rate is a
+4-5% approximation, not a constant). FPR rests on the full fresh-negative pool, so the projected precision
+is tight. A **new-site subset** (footprint-disjoint from every split hotspot, flagged in the manifest by
+the stage-2 builder) is read separately as the extrapolation-flavoured number, quoted only if its positive
+count powers it; the full-set read is the honest primary claim (temporal robustness within the
+interpolation regime).
+
+**Sequence.** (1) this pre-registration commit — generator, test, amendment; (2) build and commit the
+frozen fresh manifest (latest verdict after the pin, verdict in {positive, negative}, anti-joined against
+the frozen split serial_ids, new-site tagged by footprint overlap); (3) materialise the fresh tiles into a
+separate store; (4) score CPU-testmode, freeze `scores_fresh.csv`, derive and report. Reported beside the
+lockbox cell (2) in the manuscript's lockbox-certification section (iws-14). Artefacts:
+`results/fresh_holdout/{scores_fresh.csv, fresh_holdout_read.md, fresh_holdout_read.json}`; generator
+`scripts/read_fresh_holdout.jl` (+ `test_read_fresh_holdout.jl`).
