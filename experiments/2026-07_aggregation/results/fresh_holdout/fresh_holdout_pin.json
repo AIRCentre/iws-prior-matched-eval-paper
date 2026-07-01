@@ -1,0 +1,16 @@
+{
+  "artefact": "out-of-time fresh-holdout manifest (iws-14 / D53 / D55)",
+  "fresh_asof_utc": "2026-07-01T20:31:24+00",
+  "stamp": "20260701T203124Z",
+  "split_lock_pin": "20260621T120557Z",
+  "membership_rule": "unanimous committed human verdict, last verdict activity strictly after the split-lock pin, serial_id not in the frozen split (D10/D53)",
+  "new_site_rule": "footprint interiors disjoint from every split member (ST_Intersects AND NOT ST_Touches), option ii (D55)",
+  "n_total": 11843,
+  "n_positive": 679,
+  "n_negative": 11164,
+  "n_new_site": 736,
+  "sha256": "a4650036ae786d7db399722c19d9161be46a4609483d2ed8776b294da820f6f9",
+  "generator": "experiments/2026-07_aggregation/scripts/build_fresh_manifest.jl",
+  "columns": ["serial_id","label","split","new_site"],
+  "notes": "label 1 = IW positive, 0 = negative; split constant 'fresh'; consumed by read_fresh_holdout.jl"
+}
