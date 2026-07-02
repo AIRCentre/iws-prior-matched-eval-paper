@@ -1,0 +1,15 @@
+{
+  "artefact": "fresh-holdout tile store provenance (iws-14 / D55 stage 3)",
+  "store_dir": "/config/projects/iws-classifier/tilestore_fresh",
+  "n": 11843,
+  "shape": [256, 256, 11843],
+  "dtype": "float32",
+  "order": "serial_id_ascending",
+  "bucket": "iws/iws",
+  "manifest_sha256": "a4650036ae786d7db399722c19d9161be46a4609483d2ed8776b294da820f6f9",
+  "build_env": "experiments/2026-06_prior-aware-retrain/harness (Images 0.26.2, ImageTransformations 0.10.2, FileIO 1.19.0)",
+  "julia_version": "1.10.11",
+  "built_utc": "2026-07-02T08:37:33Z",
+  "generator": "experiments/2026-07_aggregation/scripts/build_fresh_tilestore.jl",
+  "note": "the store itself is an uncommitted box artefact; this file is its committed provenance record"
+}

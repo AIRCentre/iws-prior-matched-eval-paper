@@ -190,6 +190,47 @@ that the lockbox confirms dev with no optimism penalty. Report-regardless (D07):
 pre-deploy operational-precision estimate, paper-2 cell (2) (iws-14), and it feeds the AH5/step-6
 operating point and the op-validation gate (D45 §7) — a major input, not a deploy green light.
 
+## Fresh-holdout — out-of-time cell (2) (iws-14 / D53 / D55)
+
+Done (build pre-reg 46162e1, read pre-reg 2166cee; read env feedffd). The temporal-robustness
+companion to the lockbox certification (AH4): the same normalized deploy bytes (sha 9183ed…) and the
+same dev-fixed threshold (seed 23, 0.935449), scored over a fresh held-out set — 11,843 verified
+images whose last verdict post-dates the split-lock pin and which are anti-joined off every split
+member, so the data did not exist when the split was frozen and cannot have leaked (D53). Materialised
+by `build_fresh_tilestore.jl` into `tilestore_fresh` — byte-identical store layout under the
+iteration-1 harness recipe env (Images 0.26.2 / ImageTransformations 0.10.2 / FileIO 1.19.0), so
+preprocessing cannot drift and the read measures temporal robustness, not a preprocessing delta — and
+read by the pre-registered `read_fresh_holdout.jl`. Scores froze to `results/fresh_holdout/scores_fresh.csv`
+before any metric; numbers in `fresh_holdout_read.{md,json}`, store provenance in `fresh_tilestore_build.json`.
+
+Discrimination transfers; the fixed operating point does not. Out-of-time AUC is 0.987, essentially the
+lockbox/dev level (0.993) — the model separates the classes as well on data a fortnight past the freeze.
+But at the fixed dev threshold precision falls from the lockbox's 0.927 to 0.810 at π=0.05, recall about
+steady (0.827 → 0.810). The whole of the precision drop is the false-positive rate roughly tripling at
+that threshold (lockbox 0.0034 → fresh 0.0100 — about 112 false positives over the 11,164 fresh
+negatives): the post-pin negative population puts more mass above 0.935449 than dev did, so the
+dev-fixed cut admits more of it. This is not a composition artefact — the projection already corrects to
+π=0.05, the {0.04, 0.05, 0.06} band keeps fresh precision (0.771 / 0.810 / 0.837) well below the lockbox
+even at π=0.06, and AP falls (0.944 → 0.890) despite the higher realised prior (5.7%), which would have
+lifted it — so the PR curve genuinely degraded out-of-time, localised entirely to negative-side
+precision at the cut.
+
+Two tiers of caveat, deliberately not one. The full read is not thin — 679 positives / 11,164 negatives
+is a real estimate, the FPR especially tight on the 11k negatives — but it is a single ~10-day
+out-of-time window on the review-selected verified pool (cell (2)'s standing caveat), one snapshot of
+drift, not a trend. The new-site subset IS underpowered: 736 scenes but only 20 positives, so its AUC
+(0.986, carried by the 716 negatives) is worth quoting while its precision/recall (0.720 / 0.750) are
+not — reported as underpowered, not as an extrapolation number. The model is not blind to new geography;
+there are simply too few new-site positives in this window to claim a figure.
+
+For the paper this strengthens rather than dents the thesis (D56): discrimination is robust out-of-time
+while a fixed dev-set operating point is not, and a balanced evaluation would have surfaced none of it —
+the instrument catching real degradation is the argument for prior-matched, out-of-time evaluation, not
+a hole in it. Reported in §5.3 as exploratory and caveated. The deployment consequence is tracked
+separately under iws-13: the fixed threshold (step 6) decayed materially over ~10 days, so step 7's
+op-validation gate must validate the operating point against a current slice rather than inherit the dev
+point.
+
 ## AH5 — Report + promotion
 
 (pending)
