@@ -1,0 +1,15 @@
+{
+  "generated": "2026-07-02T11:10:15Z",
+  "generator": "scripts/read_cell1_incumbent.jl",
+  "model_version": "20260602-01",
+  "fresh_asof_utc": "2026-07-02T11:07:57+00",
+  "read_env_sha": "41debc0",
+  "threshold": 0.5,
+  "balanced_prior": 0.5,
+  "coverage": {"verified_total": 145507, "verified_pos": 7545, "verified_neg": 137962, "covered_total": 145507, "covered_pos": 7545, "covered_neg": 137962, "covered_frac": 1.0},
+  "n": 145507, "n_pos": 7545, "n_neg": 137962,
+  "auc": 0.9607456592694741,
+  "balanced_at_threshold": {"precision": 0.7936188451091528, "recall": 0.9643472498343274, "f1": 0.8706927316733173},
+  "at_threshold": {"precision": 0.17375937335816974, "recall": 0.9643472498343274, "f1": 0.2944616443068455, "tpr": 0.9643472498343274, "fpr": 0.2507792000695844, "tp": 7276, "fp": 34598, "tn": 103364, "fn": 269},
+  "caveats": "balanced projection over the verified pool the incumbent scored (100.0% coverage); verified-pool composition is review-selected, not the stream; June training membership unrecoverable (D04/D09) — the cautionary (1) number by construction"
+}
