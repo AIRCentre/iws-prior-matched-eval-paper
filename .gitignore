@@ -40,3 +40,6 @@ JuliaLocalPreferences.toml
 
 # manuscript-figure env Manifest is pinned and committed (paper 2 figures, iws-14)
 !/figures_to_manuscript/Manifest.toml
+
+# stray build/run logs are artefacts, never committed
+*.log
