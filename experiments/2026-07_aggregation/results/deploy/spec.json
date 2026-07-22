@@ -1,0 +1,229 @@
+{
+  "model": {
+    "architecture": "SAR_CNN-width2-gem",
+    "architecture_note": "Three ConvBlocks at 2x the deployed channel widths (1->32->64->128), GeM pooling in place of the global-average AggBlock, ClassifierBlock(128). Serialises as a Lux Chain, not the SAR_CNN struct.",
+    "framework": "Lux.jl",
+    "input_size": [
+      256,
+      256,
+      1
+    ],
+    "output": "sigmoid probability; 1 = internal wave",
+    "format": "JLD2 with keys model/ps/st"
+  },
+  "created_utc": "2026-06-30T09:59:40Z",
+  "artifact_prefix": "ml_checkpoints/20260721-01",
+  "classification": {
+    "threshold": 0.935449,
+    "threshold_basis": "0.80 recall floor on the frozen dev split, seed 23; projected onto the sealed lockbox. Not 0.5 - the scores are trained under a rebalanced prior and deployed against a ~5% positive stream.",
+    "enforced_by": "ml_classifier CLASSIFICATION_THRESHOLD / THRESHOLD_MODEL_VERSION"
+  },
+  "label_source": "human verifications - latest decisive verdict per image",
+  "augmentation": "none - augmentation held off across all arms. Negatives drawn from the full verified train pool (wide variety); the balanced effective prior is realised by a class-weighted loss on fixed 1:1 batches, never by the negative draw.",
+  "hyperparameters": {
+    "total_steps": 30000,
+    "epochs": null,
+    "epochs_note": "step-budgeted, not epoch-budgeted; ~6 wide-pool epochs at batch 32",
+    "batch_size": 32,
+    "batch_composition": "1:1 positive:negative",
+    "learning_rate": 0.0004,
+    "lr_schedule": "cosine decay, linear warmup over the first 5% of steps",
+    "loss": "class-weighted binary cross-entropy",
+    "optimizer": "Adam (no weight decay)",
+    "weight_decay": 0.0,
+    "head_dropout": 0.3,
+    "label_smoothing": 0.0,
+    "input_range": "[0,1] via the Images N0f8 chain; no z-score",
+    "rng_seed": 23,
+    "val_split": null,
+    "val_split_note": "not a random split - train/dev/lockbox come from the frozen, leakage-controlled split pinned at 20260621T120557Z"
+  },
+  "dataset": {
+    "split_pin": "20260621T120557Z",
+    "scoring_prior": 0.05,
+    "train_positives": 4466,
+    "train_negatives": 81104,
+    "dev_positives": 865,
+    "dev_negatives": 16435,
+    "lockbox_positives": 1537,
+    "lockbox_negatives": 29203,
+    "pool_positives": 6868,
+    "pool_negatives": 126742
+  },
+  "metrics": {
+    "note": "Scored at the operational prior on a sealed holdout, not on a balanced validation set - so these are not comparable with 20260602-01's spec metrics.",
+    "train_loss_final": 0.009932,
+    "train_final_step": 30000,
+    "lockbox_read": {
+      "generated": "2026-06-30T15:35:40Z",
+      "generator": "scripts/read_lockbox.jl",
+      "deploy_sha256": "9183ed397611131654e724ae44a3ee3148939e1bf3af74e9b0914a558142b0af",
+      "read_env_sha": "feedffd",
+      "manifest_pin": "20260621T120557Z",
+      "dev_seed": 23,
+      "dev_fixed_threshold": 0.935449,
+      "n": 30740,
+      "n_pos": 1537,
+      "n_neg": 29203,
+      "auc": 0.9934049364497204,
+      "ap": 0.9442728142234222,
+      "lockbox_internal_p_at_recall_080": 0.9390243902439024,
+      "at_dev_threshold": {
+        "precision": 0.9270605397520059,
+        "recall": 0.8269355888093689,
+        "f1": 0.8741403026134801,
+        "tp": 1271,
+        "fp": 100,
+        "tn": 29103,
+        "fn": 266
+      },
+      "balanced_at_dev_threshold": {
+        "precision": 0.9958761186028289,
+        "recall": 0.8269355888093689,
+        "f1": 0.9035770410835888
+      },
+      "lockbox_internal_band": {
+        "0.7": {
+          "precision": 0.9756756756756757,
+          "recall": 0.7046193884189981,
+          "threshold": 0.9956939220428467
+        },
+        "0.75": {
+          "precision": 0.9616346955796498,
+          "recall": 0.7501626545217958,
+          "threshold": 0.9896503686904907
+        },
+        "0.8": {
+          "precision": 0.9390243902439024,
+          "recall": 0.8015614834092388,
+          "threshold": 0.9665126800537109
+        },
+        "0.85": {
+          "precision": 0.9165497896213184,
+          "recall": 0.8503578399479506,
+          "threshold": 0.8950446248054504
+        }
+      }
+    },
+    "operating_point": {
+      "pin": "20260621T120557Z",
+      "generated": "2026-06-30T21:00:44Z",
+      "generator": "scripts/operating_point.jl",
+      "deploy_sha256": "9183ed397611131654e724ae44a3ee3148939e1bf3af74e9b0914a558142b0af",
+      "deploy_seed": 23,
+      "recall_floor": 0.8,
+      "lockbox": {
+        "n": 30740,
+        "n_pos": 1537,
+        "n_neg": 29203,
+        "auc": 0.9934049364497204,
+        "ap": 0.9442728142234222
+      },
+      "chosen": {
+        "recall_floor": 0.8,
+        "dev_fixed_threshold": 0.935449,
+        "source": "deploy_pin.json confidence_min (seed 23, recall-0.80 dev), cross-checked against fn_core dev band",
+        "cell2_operational": {
+          "precision": 0.9270605397520059,
+          "recall": 0.8269355888093689,
+          "f1": 0.8741403026134801
+        },
+        "lockbox_confusion": {
+          "tp": 1271,
+          "fp": 100,
+          "tn": 29103,
+          "fn": 266
+        },
+        "lockbox_fpr": 0.0034243057220148614
+      },
+      "band": [
+        {
+          "recall_dev": 0.7,
+          "threshold": 0.990642,
+          "dev_forgone": 259,
+          "dev_systematic_core": 34,
+          "dev_systematic_gem": 106,
+          "dev_stochastic": 225,
+          "lb_precision": 0.964527027027027,
+          "lb_recall": 0.7430058555627846,
+          "lb_f1": 0.8393972804116134,
+          "lb_tp": 1142,
+          "lb_fp": 42,
+          "lb_tn": 29161,
+          "lb_fn": 395,
+          "lb_fpr": 0.0014382084032462418
+        },
+        {
+          "recall_dev": 0.75,
+          "threshold": 0.971914,
+          "dev_forgone": 209,
+          "dev_systematic_core": 34,
+          "dev_systematic_gem": 106,
+          "dev_stochastic": 175,
+          "lb_precision": 0.9405864197530864,
+          "lb_recall": 0.7931034482758621,
+          "lb_f1": 0.860571831980233,
+          "lb_tp": 1219,
+          "lb_fp": 77,
+          "lb_tn": 29126,
+          "lb_fn": 318,
+          "lb_fpr": 0.0026367154059514434
+        },
+        {
+          "recall_dev": 0.8,
+          "threshold": 0.935449,
+          "dev_forgone": 173,
+          "dev_systematic_core": 34,
+          "dev_systematic_gem": 106,
+          "dev_stochastic": 139,
+          "lb_precision": 0.9270605397520059,
+          "lb_recall": 0.8269355888093689,
+          "lb_f1": 0.8741403026134801,
+          "lb_tp": 1271,
+          "lb_fp": 100,
+          "lb_tn": 29103,
+          "lb_fn": 266,
+          "lb_fpr": 0.0034243057220148614
+        },
+        {
+          "recall_dev": 0.85,
+          "threshold": 0.802453,
+          "dev_forgone": 128,
+          "dev_systematic_core": 34,
+          "dev_systematic_gem": 94,
+          "dev_stochastic": 94,
+          "lb_precision": 0.8951612903225806,
+          "lb_recall": 0.8666232921275211,
+          "lb_f1": 0.8806611570247934,
+          "lb_tp": 1332,
+          "lb_fp": 156,
+          "lb_tn": 29047,
+          "lb_fn": 205,
+          "lb_fpr": 0.005341916926343184
+        }
+      ],
+      "per_session_lever": "Operating point ships as the validator-queue confidence_min band recommendation (iws-2 / D45(2)), not a predict() recut; a load-pressed validator tightens their own session without a default recall cut.",
+      "caveats": {
+        "fn_direction": "the dev forgone split is on the verified-unanimous pool, so 'dominantly stochastic/recoverable' under-states the operational systematic-miss rate (load-bearing; D48); argues against tightening below the floor.",
+        "fp_direction": "lockbox negatives are the verified pool (validator-burden population), not a live-stream sample (critique #9); the projected precision is cell (2), the honest pre-deploy predictor, not the operational number (cell 3, post-deployment)."
+      }
+    }
+  },
+  "device": "cuda",
+  "worker_version": null,
+  "provenance": {
+    "produced_by": "iws-classifier-lab, experiments/2026-07_aggregation",
+    "not_produced_by_ml_trainer": true,
+    "training_runs_row": null,
+    "deploy_note": "No training_runs row exists, so this checkpoint cannot be auto-discovered; ml_classifier must be pinned with MODEL_CHECKPOINT=20260721-01.",
+    "sha256": "9183ed397611131654e724ae44a3ee3148939e1bf3af74e9b0914a558142b0af",
+    "s3_source": "s3://wws-jpinelo/iws-classifier/deploy-freeze/gem-seed23-deploy-normalized/model.jld2",
+    "lab_head": "23a8ba86651cabc5ef770d1248a40e0401af7a24",
+    "derived_from": {
+      "model": "experiments/2026-07_aggregation/results/runs/gem_seed23/model.jld2",
+      "sha256": "b2ed04cd107bd92f1b22cdf38d775f7217c36d1e41a61fca1a04673de581e7ba",
+      "normalized_by": "experiments/2026-07_aggregation/scripts/normalize_deploy.jl",
+      "note": "dead Dropout rng swapped StableRNGs.LehmerRNG -> MersenneTwister(23); forward provably unchanged under testmode"
+    }
+  }
+}
