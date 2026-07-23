@@ -24,7 +24,7 @@ STAMP=$(date -u -d "$ASOF" +%Y%m%dT%H%M%SZ)
 mkdir -p "$OUTDIR"
 OUT="$OUTDIR/dataset_manifest_${STAMP}.csv"
 
-psql -h 192.168.11.30 -p 5432 -U postgres -d iws_dataset -X -v ON_ERROR_STOP=1 \
+psql -h "${PGHOST:?set PGHOST}" -p 5432 -U postgres -d iws_dataset -X -v ON_ERROR_STOP=1 \
      -v asof="$ASOF" -q > "$OUT" <<'SQL'
 COPY (
   WITH latest AS (

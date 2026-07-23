@@ -33,7 +33,7 @@ echo "== db / postgis =="
 . ~/.config/secrets.env
 export PGPASSWORD="$PG_IWS_PASSWORD"
 export PGOPTIONS='-c statement_timeout=30000'
-psql -h 192.168.11.30 -p 5432 -U postgres -d iws_dataset -v ON_ERROR_STOP=1 -tA -F' ' <<'SQL'
+psql -h "${PGHOST:?set PGHOST}" -p 5432 -U postgres -d iws_dataset -v ON_ERROR_STOP=1 -tA -F' ' <<'SQL'
 SELECT 'postgis', extversion FROM pg_extension WHERE extname='postgis';
 SELECT 'geom_col', count(*) FROM information_schema.columns WHERE table_name='metadata' AND column_name='geom';
 SELECT 'meta_rows', count(*) FROM metadata;

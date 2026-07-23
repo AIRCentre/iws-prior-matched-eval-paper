@@ -22,7 +22,7 @@ SERIALS = [321996, 322092, 412363, 888194, 1380174, 1380018, 1489100, 297514,
            297622, 1001300, 1117351, 1231061, 1459390, 358216, 702101, 811653]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEF_DATASET = "/Users/jpinelo/Documents/claude/iws-classifier/data/dataset_20260621T120557Z"
+DEF_DATASET = os.environ.get("IWS_DATASET", "")  # set IWS_DATASET or pass --dataset; no default (external data)
 # dev scores live in the lab repo; default resolves relative to this bundle's location
 DEF_SCORES = os.path.normpath(os.path.join(
     HERE, "..", "..", "experiments", "2026-06_prior-aware-retrain",

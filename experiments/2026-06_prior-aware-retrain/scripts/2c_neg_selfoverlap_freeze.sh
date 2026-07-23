@@ -20,7 +20,7 @@ test -f "$COLO"     || { echo "colocated-id list missing: $COLO" >&2; exit 1; }
 export PGPASSWORD="$PG_IWS_PASSWORD"
 export PGOPTIONS='-c timezone=UTC -c statement_timeout=180000'
 
-psql -h 192.168.11.30 -p 5432 -U postgres -d iws_dataset -X -v ON_ERROR_STOP=1 -q <<SQL
+psql -h "${PGHOST:?set PGHOST}" -p 5432 -U postgres -d iws_dataset -X -v ON_ERROR_STOP=1 -q <<SQL
 \timing on
 BEGIN;
 

@@ -39,7 +39,7 @@ include(joinpath(ROOT, "src", "preprocess.jl"))   # preprocess_image
 include(joinpath(ROOT, "src", "data.jl"))         # TILE_DIM, open_tilestore, tile
 
 const MCLI = get(ENV, "MCLI", "/usr/local/bin/mcli")
-const PG = `psql -h 192.168.11.30 -p 5432 -U postgres -d iws_dataset -X -v ON_ERROR_STOP=1`
+const PG = `psql -h $(ENV["PGHOST"]) -p 5432 -U postgres -d iws_dataset -X -v ON_ERROR_STOP=1`
 
 const OUT_DIR     = joinpath(EXP3, "results", "fresh_holdout")
 const MANIFEST    = joinpath(OUT_DIR, "fresh_holdout_manifest.csv")

@@ -46,7 +46,7 @@ const OUT_DIR  = joinpath(EXP3, "results", "fresh_holdout")
 const MANIFEST = joinpath(OUT_DIR, "fresh_holdout_manifest.csv")
 const SIDECAR  = joinpath(OUT_DIR, "fresh_holdout_pin.json")
 
-const PG = `psql -h 192.168.11.30 -p 5432 -U postgres -d iws_dataset -X -v ON_ERROR_STOP=1`
+const PG = `psql -h $(ENV["PGHOST"]) -p 5432 -U postgres -d iws_dataset -X -v ON_ERROR_STOP=1`
 
 # Feasibility counts from the 2026-07-01 scoping query (D53): 661 fresh positives / 10,789
 # negatives. A drift REPORT, not a gate — verdicts keep accruing, so the count grows with the

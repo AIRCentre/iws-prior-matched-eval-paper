@@ -49,7 +49,7 @@ const SCORES_CSV = joinpath(OUT_DIR, "scores_cell1.csv")
 const READ_JSON  = joinpath(OUT_DIR, "cell1_read.json")
 const READ_MD    = joinpath(OUT_DIR, "cell1_read.md")
 
-const PG = `psql -h 192.168.11.30 -p 5432 -U postgres -d iws_dataset -X -v ON_ERROR_STOP=1`
+const PG = `psql -h $(ENV["PGHOST"]) -p 5432 -U postgres -d iws_dataset -X -v ON_ERROR_STOP=1`
 
 # Verified-pool feasibility, from GOALS (unanimous, 2026-06-19): ~6,735 pos / ~125,580 neg. A
 # drift REPORT, not a gate — the pool grows with the as-of, so only a gross shortfall (a logic or

@@ -16,7 +16,7 @@ include(joinpath(SRC, "data.jl"))
 const STORE_DIR = isempty(ARGS) ? "/config/projects/iws-classifier/tilestore" : ARGS[1]
 const MANIFEST  = normpath(joinpath(@__DIR__, "..", "manifest", "split_manifest_20260621T120557Z.csv"))
 const MCLI = get(ENV, "MCLI", "/usr/local/bin/mcli")
-const PG = `psql -h 192.168.11.30 -p 5432 -U postgres -d iws_dataset -X -v ON_ERROR_STOP=1 -At`
+const PG = `psql -h $(ENV["PGHOST"]) -p 5432 -U postgres -d iws_dataset -X -v ON_ERROR_STOP=1 -At`
 
 resolve_one(sid) = strip(read(`$PG -c "SELECT s3_file FROM metadata WHERE serial_id = $sid"`, String))
 

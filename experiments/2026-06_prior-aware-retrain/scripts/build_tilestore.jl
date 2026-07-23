@@ -21,7 +21,7 @@ include(joinpath(ROOT, "src", "preprocess.jl"))   # preprocess_image
 include(joinpath(ROOT, "src", "data.jl"))         # load_manifest, assert_manifest, TILE_DIM
 
 const MCLI = get(ENV, "MCLI", "/usr/local/bin/mcli")
-const PG = `psql -h 192.168.11.30 -p 5432 -U postgres -d iws_dataset -X -v ON_ERROR_STOP=1`
+const PG = `psql -h $(ENV["PGHOST"]) -p 5432 -U postgres -d iws_dataset -X -v ON_ERROR_STOP=1`
 
 function parse_args(args)
     dir = "/config/projects/iws-classifier/tilestore"

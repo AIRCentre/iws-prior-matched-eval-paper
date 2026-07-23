@@ -26,9 +26,8 @@ SERIALS = [321996, 322092, 412363, 888194, 1380174, 1380018, 1489100, 297514,
 DEV_SCORES = {321996: 0.9993, 811653: 0.6377, 1380174: 1.0, 1489100: 1.0}
 THR = 0.934879  # D-seed11 operating threshold at recall 0.80
 
-DEF_DATASET = "/Users/jpinelo/Documents/claude/iws-classifier/data/dataset_20260621T120557Z"
-DEF_OUT = ("/Users/jpinelo/Documents/claude/iws-classifier/scratch/experiments/"
-           "2026-07_architecture/results/confuser_sites.pdf")
+DEF_DATASET = os.environ.get("IWS_DATASET", "")  # set IWS_DATASET or pass --dataset; no default (external data)
+DEF_OUT = os.environ.get("IWS_CONFUSER_OUT", "confuser_sites.pdf")  # override with IWS_CONFUSER_OUT or --out
 
 def load_meta(dataset):
     ref = os.path.join(dataset, "reference")
