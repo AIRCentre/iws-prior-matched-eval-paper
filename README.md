@@ -13,7 +13,9 @@ instrument and development cycle. It is a citable artefact, not an actively
 developed codebase; ongoing work on the Internal Waves Service classifier
 continues elsewhere.
 
-DOI: *(Zenodo DOI to be added on release.)*
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21626953.svg)](https://doi.org/10.5281/zenodo.21626953)
+
+Archived at Zenodo: [10.5281/zenodo.21626953](https://doi.org/10.5281/zenodo.21626953) (concept DOI, resolves to the latest version).
 
 ## What this is
 
